@@ -43,6 +43,7 @@ export default function WatchPanel({
   const inputRef = useRef(null);
   const wrapRef = useRef(null);
   const playing = mode === "play" && !error && sources.length > 0;
+  const external = mode === "external" || (mode === "play" && !playing && !checking);
 
   useEffect(() => setError(null), [progressKey, mode, restart]);
 
@@ -114,13 +115,27 @@ export default function WatchPanel({
           onUnplayable={setError}
           onChooseFile={choose}
           onWhere={onMode && (() => onMode("where"))}
-          onExternal={onMode && (() => onMode("where"))}
+          onExternal={onMode && (() => onMode("external"))}
           skipTimings={skipTimings}
           skipMode={skipMode}
           fromStart={restart > 0}
         >
           {children}
         </SourcePlayer>
+      ) : external ? (
+        <ExternalPlayer
+          key={`${progressKey}_${restart}`}
+          media={media}
+          apiKey={apiKey}
+          progressKey={progressKey}
+          saveProgress={saveProgress}
+          onMarkWatched={onMarkWatched}
+          onStart={onStart}
+          autoStart
+          onClose={onClose}
+        />
+      ) : mode === "play" && checking ? (
+        <div className="player-wrap" role="status"><div className="vp-center"><div className="spinner" /></div></div>
       ) : (
         <div className="watch-panel">
           <div className="watch-head">
@@ -149,6 +164,7 @@ export default function WatchPanel({
               saveProgress={saveProgress}
               onMarkWatched={onMarkWatched}
               onStart={onStart}
+              onClose={onClose}
             />
             {sources.length > 0 && (
               <section className="watch-option">

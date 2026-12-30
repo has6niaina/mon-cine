@@ -1,15 +1,16 @@
 # Lecteurs externes
 
-Le panneau « Comment regarder » propose un sélecteur de lecteurs pour les films et les épisodes. Le choix est mémorisé dans le navigateur. Le lecteur tiers se charge uniquement après un clic sur « Ouvrir le lecteur ».
+Le bouton « Regarder » ouvre directement une source disponible dans l’application. Si aucune source locale ou libre n’est trouvée, le site affiche automatiquement un lecteur externe. Le choix manuel d’un fournisseur est mémorisé dans le navigateur.
 
 ## Utilisation
 
 1. Lance le site et ouvre la fiche d’un film ou d’une série.
-2. Clique sur « Lire » ou sélectionne un épisode.
-3. Dans « Lecteur externe », ouvre la liste et choisis un fournisseur.
-4. Clique sur « Ouvrir le lecteur ». Tu peux changer de fournisseur depuis la même liste.
+2. Clique sur « Regarder » ou sélectionne un épisode.
+3. Le lecteur apparaît directement. Le menu permet de changer de fournisseur si nécessaire.
 
-Le lecteur peut aussi être ouvert dans un nouvel onglet. Sa disponibilité, ses langues et ses éventuelles publicités dépendent du fournisseur.
+Lorsqu’un lecteur transmet un échec ou ne signale pas de lecture après un délai, le site essaie le suivant. Les lecteurs qui ne transmettent pas leur état ne peuvent pas être vérifiés automatiquement. Utilise « Essayer un autre lecteur » si nécessaire. Le navigateur ou le fournisseur peut demander un clic dans le lecteur pour démarrer la vidéo.
+
+La disponibilité et les langues dépendent de chaque fournisseur.
 
 ## Fournisseurs
 
@@ -17,7 +18,7 @@ Les modèles d’intégration sont renseignés pour VidSrc, Vidfast, Vidlove, Vi
 
 Aether, KinoHub et HiAnime figurent dans la liste pour reprendre le menu de référence. Aucun modèle public adapté à ce projet n’a été identifié pour eux. Ils restent désactivés jusqu’à ce que tu disposes d’une intégration autorisée et de ses identifiants. HiAnime peut également nécessiter un identifiant propre à chaque épisode.
 
-La progression est prise en charge pour Vidlove et Vidrift lorsque le lecteur transmet ses événements. Pour les autres, l’ouverture est enregistrée dans l’historique lorsque le cadre se charge et la progression reste manuelle. Un chargement du cadre ne garantit pas que la vidéo soit disponible.
+La progression est prise en charge pour VidSrc, Vidlove et Vidrift lorsque le lecteur transmet ses événements. Pour les autres, l’ouverture est enregistrée dans l’historique lorsque le cadre se charge et la progression reste manuelle. Un chargement du cadre ne garantit pas que la vidéo soit disponible.
 
 ## Ajouter ou modifier une intégration
 

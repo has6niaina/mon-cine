@@ -7,6 +7,7 @@ import {
   EXTERNAL_PLAYERS,
   buildExternalPlayerUrl,
   getExternalPlayer,
+  getAutomaticPlayerIds,
   isPlayerAvailable,
   needsImdb,
 } from "../utils/externalPlayers";
@@ -21,15 +22,20 @@ function ProviderBadge({ badge, unavailable, t }) {
   return <span className="external-badge">{badge === "multiAnime" ? "Multi Lang, Anime ✓" : "Multi Lang"}</span>;
 }
 
-/** Third-party embeds are only loaded after the viewer chooses to open one. */
-export default function ExternalPlayer({ media, apiKey, progressKey, saveProgress, onMarkWatched, onStart }) {
+/** Opens immediately when Watch is pressed, with a manual source picker as a fallback. */
+export default function ExternalPlayer({
+  media, apiKey, progressKey, saveProgress, onMarkWatched, onStart, onClose, autoStart = false,
+}) {
   const { t } = useTranslation();
+  const [candidates] = useState(() => getAutomaticPlayerIds(media, storage.get(STORAGE_KEYS.EXTERNAL_PLAYER)));
   const [selected, setSelected] = useState(() => {
+    if (autoStart && candidates.length) return candidates[0];
     const saved = storage.get(STORAGE_KEYS.EXTERNAL_PLAYER);
     return isPlayerAvailable(getExternalPlayer(saved), media) ? saved : DEFAULT_EXTERNAL_PLAYER;
   });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoStart);
+  const [attempt, setAttempt] = useState(0);
   const [src, setSrc] = useState(null);
   const [error, setError] = useState(false);
   const menuRef = useRef(null);
@@ -38,9 +44,22 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
   const startedRef = useRef(false);
   const resumedRef = useRef(false);
   const markedRef = useRef(false);
+  const attemptedRef = useRef(new Set());
+  const advanceRef = useRef(null);
   const callbacks = useRef(null);
   callbacks.current = { saveProgress, onMarkWatched, onStart };
   const player = getExternalPlayer(selected);
+
+  advanceRef.current = () => {
+    attemptedRef.current.add(selected);
+    const next = candidates.find((id) => !attemptedRef.current.has(id));
+    setSrc(null);
+    if (next) {
+      setSelected(next);
+    } else {
+      setError(true);
+    }
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -69,6 +88,7 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
     resumedRef.current = false;
     markedRef.current = false;
     if (!open) return;
+    attemptedRef.current.add(selected);
     let cancelled = false;
     const resolve = async () => {
       try {
@@ -77,18 +97,27 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
           const ids = await tmdbFetch(`/${type}/${id}/external_ids`, apiKey);
           imdbId = ids.imdb_id;
         }
-        const url = buildExternalPlayerUrl(player, { type, id, season, episode }, imdbId);
+        let url = buildExternalPlayerUrl(player, { type, id, season, episode }, imdbId);
+        if (url && autoStart && ["vidrift", "vidlove", "vidsrc"].includes(selected)) {
+          const embed = new URL(url);
+          embed.searchParams.set("autoplay", selected === "vidlove" ? "true" : "1");
+          url = embed.toString();
+        }
         if (!cancelled) {
           if (url) setSrc(url);
+          else if (autoStart) advanceRef.current();
           else setError(true);
         }
       } catch {
-        if (!cancelled) setError(true);
+        if (!cancelled) {
+          if (autoStart) advanceRef.current();
+          else setError(true);
+        }
       }
     };
     resolve();
     return () => { cancelled = true; };
-  }, [open, selected, type, id, season, episode, apiKey]);
+  }, [open, selected, type, id, season, episode, apiKey, autoStart, attempt]);
 
   useEffect(() => {
     if (!src || !player?.events) return;
@@ -120,10 +149,24 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
             frameRef.current?.contentWindow?.postMessage({ type: "SET_TIME", time: saved }, origin);
           }
         }
+      } else if (player.events === "vidsrc" && message.type === "PLAYER_EVENT") {
+        const data = message.data || {};
+        const info = data.player_info || {};
+        if (info.tmdb != null && String(info.tmdb) !== String(id)) return;
+        if (type === "tv" && info.season != null && Number(info.season) !== Number(season)) return;
+        if (type === "tv" && info.episode != null && Number(info.episode) !== Number(episode)) return;
+        time = data.player_progress;
+        duration = data.player_duration;
+        playing = data.player_status === "playing";
+        ended = data.player_status === "completed";
       } else if (player.events === "vidrift") {
         if (message.tmdbId != null && String(message.tmdbId) !== String(id)) return;
         if (type === "tv" && message.season != null && Number(message.season) !== Number(season)) return;
         if (type === "tv" && message.episode != null && Number(message.episode) !== Number(episode)) return;
+        if (autoStart && (message.type === "vidrift:wont-play" || message.type === "vidrift:unreleased")) {
+          advanceRef.current();
+          return;
+        }
         ({ currentTime: time, duration } = message);
         playing = message.type === "vidrift:progress" || message.type === "vidrift:unpaused";
         ended = message.type === "vidrift:ended";
@@ -146,12 +189,23 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [src, player?.events, progressKey, type, id, season, episode]);
+  }, [src, player?.events, progressKey, type, id, season, episode, autoStart]);
+
+  // A stalled tracked player can be skipped if it never reports playback.
+  // Untracked embeds cannot reliably report whether the video is playing.
+  useEffect(() => {
+    if (!autoStart || !src || !["vidrift", "vidlove"].includes(player?.events)) return;
+    const timer = window.setTimeout(() => {
+      if (!startedRef.current) advanceRef.current();
+    }, 25000);
+    return () => window.clearTimeout(timer);
+  }, [autoStart, src, player?.events]);
 
   const choose = (provider) => {
     setMenuOpen(false);
     toggleRef.current?.focus();
     if (provider.id === selected) return;
+    attemptedRef.current = new Set([provider.id]);
     setSrc(null);
     setSelected(provider.id);
     storage.set(STORAGE_KEYS.EXTERNAL_PLAYER, provider.id);
@@ -174,8 +228,11 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
 
   return (
     <section className="external-player-section">
-      <h3>{t("watch.external.title")}</h3>
-      <p>{t("watch.external.description")}</p>
+      <div className="external-player-heading">
+        <h3>{t("watch.external.title")}</h3>
+        {autoStart && <button type="button" className="btn btn-ghost" onClick={onClose}>{t("common.close")}</button>}
+      </div>
+      {!autoStart && <p>{t("watch.external.description")}</p>}
       <div className="external-picker" ref={menuRef}>
         <button
           type="button"
@@ -213,9 +270,25 @@ export default function ExternalPlayer({ media, apiKey, progressKey, saveProgres
         )}
       </div>
       <div className="external-actions">
-        <button type="button" className="btn btn-primary" onClick={() => setOpen(!open)}>
-          {open ? t("watch.external.close") : t("watch.external.open")}
-        </button>
+        {!autoStart && (
+          <button type="button" className="btn btn-primary" onClick={() => setOpen(!open)}>
+            {open ? t("watch.external.close") : t("watch.external.open")}
+          </button>
+        )}
+        {autoStart && !error && (
+          <button type="button" className="btn btn-secondary" onClick={() => advanceRef.current()}>
+            {t("watch.external.next")}
+          </button>
+        )}
+        {autoStart && error && (
+          <button type="button" className="btn btn-primary" onClick={() => {
+            attemptedRef.current.clear();
+            setSelected(candidates[0] || DEFAULT_EXTERNAL_PLAYER);
+            setAttempt((n) => n + 1);
+          }}>
+            {t("watch.external.retry")}
+          </button>
+        )}
         {src && (
           <a className="btn btn-secondary" href={src} target="_blank" rel="noreferrer">
             {t("watch.external.newTab")}

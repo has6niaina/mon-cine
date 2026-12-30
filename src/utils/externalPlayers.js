@@ -4,7 +4,7 @@ export const DEFAULT_EXTERNAL_PLAYER = "vidlove";
 
 export const EXTERNAL_PLAYERS = [
   {
-    id: "vidsrc", name: "VidSrc",
+    id: "vidsrc", name: "VidSrc", events: "vidsrc",
     movie: "https://vidsrc.sh/embed/movie/{tmdb}?autoplay=0",
     tv: "https://vidsrc.sh/embed/tv/{tmdb}/{season}/{episode}?autoplay=0",
   },
@@ -65,6 +65,12 @@ export function hasPlayerTemplate(player, type) {
 export function isPlayerAvailable(player, media) {
   if (!hasPlayerTemplate(player, media.type)) return false;
   return !player[media.type].includes("{providerId}") || getProviderId(player, media) != null;
+}
+
+// Prefer the remembered choice, then players that report playback state.
+export function getAutomaticPlayerIds(media, preferred = null) {
+  const order = [preferred, "vidrift", "vidlove", ...EXTERNAL_PLAYERS.map((p) => p.id)];
+  return [...new Set(order)].filter((id) => isPlayerAvailable(getExternalPlayer(id), media));
 }
 
 export function buildExternalPlayerUrl(player, media, imdbId = null) {

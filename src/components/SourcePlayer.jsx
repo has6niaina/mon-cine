@@ -169,7 +169,6 @@ export default function SourcePlayer({
         </div>
       </div>
     );
-  const lastOne = sources.filter((s) => !failed.current.has(s.id)).length <= 1;
   return (
     <VideoPlayer
       key={id}
@@ -177,7 +176,7 @@ export default function SourcePlayer({
       subtitles={kind === "own" ? own.subs : undefined}
       overlay={overlay}
       online={kind !== "own"}
-      onError={lastOne ? undefined : () => next()}
+      onError={() => next()}
       {...player}
     >
       {children}

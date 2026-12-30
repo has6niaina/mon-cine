@@ -722,8 +722,10 @@
       "close": "Close player",
       "newTab": "Open in a new tab",
       "loading": "Preparing player…",
-      "error": "This player could not be prepared for this title. Try another provider.",
-      "noTracking": "This player does not report playback progress to Mon Ciné."
+      "error": "No player could be prepared. Retry or choose a player from the list.",
+      "noTracking": "This player does not report playback progress to Mon Ciné.",
+      "next": "Try another player",
+      "retry": "Retry"
     }
   },
   "playable": {

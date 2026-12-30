@@ -19,7 +19,6 @@ import {
   RatingShieldIcon,
   RatingLockIcon,
   CastIcon,
-  ExternalLinkIcon,
 } from "../components/Icons";
 import TrailerModal from "../components/TrailerModal";
 import WatchPanel from "../components/WatchPanel";
@@ -194,13 +193,12 @@ export default function MoviePage({
     [item.id, item.title, d.title, d.original_title, d.runtime, d.poster_path, year],
   );
   const { sources, checking } = useSources(media);
-  const canPlay = sources.length > 0;
-  const playing = canPlay && watching === "play";
+  const playing = watching === "play";
 
   // Same as the original: a second press starts the film over
   const watch = () => {
     setRestart(playing ? (n) => n + 1 : 0);
-    setWatching(canPlay ? "play" : "where");
+    setWatching("play");
   };
 
   const handleStart = useCallback(
@@ -345,8 +343,8 @@ export default function MoviePage({
                 </button>
               ) : (
                 <button className="btn btn-primary" onClick={watch}>
-                  {canPlay ? <PlayIcon /> : <ExternalLinkIcon size={16} />}{" "}
-                  {t(playing ? "movie.restart" : canPlay ? "movie.play" : "movie.where")}
+                  <PlayIcon />{" "}
+                  {t(playing ? "movie.restart" : "movie.play")}
                 </button>
               )}
               {trailerKey &&

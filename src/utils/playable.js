@@ -14,8 +14,7 @@ const archiveCache = new Map(); // search → films
 export function useSources(media) {
   const videos = useLocalVideos();
   const free = useFreeFilms();
-  const [films, setFilms] = useState([]);
-  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState({ search: null, films: [] });
 
   const isMovie = media?.type === "movie";
   const own = media ? findVideo(videos, media) : null;
@@ -26,23 +25,23 @@ export function useSources(media) {
       : "";
 
   useEffect(() => {
-    setFilms(archiveCache.get(search) || []);
-    setChecking(false);
     if (!search || archiveCache.has(search)) return;
     const controller = new AbortController();
     const [year, ...titles] = search.split("|");
-    setChecking(true);
     findFilm({ titles, year, signal: controller.signal })
       .then((found) => {
         archiveCache.set(search, found);
-        setFilms(found);
-        setChecking(false);
+        setResult({ search, films: found });
       })
       .catch((e) => {
-        if (e.name !== "AbortError") setChecking(false);
+        if (e.name !== "AbortError") setResult({ search, films: [] });
       });
     return () => controller.abort();
   }, [search]);
+
+  // Never use results from the previous title while a new search is pending.
+  const films = result.search === search ? result.films : archiveCache.get(search) || [];
+  const checking = !!search && result.search !== search && !archiveCache.has(search);
 
   const sources = useMemo(
     () => [

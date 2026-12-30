@@ -722,8 +722,10 @@
       "close": "Fermer le lecteur",
       "newTab": "Ouvrir dans un onglet",
       "loading": "Préparation du lecteur…",
-      "error": "Impossible de préparer ce lecteur pour ce titre. Essaie un autre fournisseur.",
-      "noTracking": "Ce lecteur ne transmet pas la progression à Mon Ciné."
+      "error": "Aucun lecteur n’a pu être préparé. Réessaie ou choisis un lecteur dans la liste.",
+      "noTracking": "Ce lecteur ne transmet pas la progression à Mon Ciné.",
+      "next": "Essayer un autre lecteur",
+      "retry": "Réessayer"
     }
   },
   "playable": {

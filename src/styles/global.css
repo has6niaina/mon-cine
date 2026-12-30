@@ -4500,3 +4500,11 @@ button.search-result {
     .hero-feature-nav { right: 18px; bottom: 12px; }
 }
 body.no-anim .hero-bg--featured { animation: none; }
+
+.external-player-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}

@@ -2,13 +2,12 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
 import TrendingCarousel from "../components/TrendingCarousel";
-import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, PlayIcon, StarIcon } from "../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, StarIcon } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
 import { loadHomeLayout, loadHomeViewMode } from "../utils/homeLayout";
 import { useFreeFilms } from "../utils/freeFilms";
-import { usePlayableKind } from "../utils/playable";
 
 /**
  * Extract up to `count` unique, recently watched items from the user's
@@ -73,7 +72,6 @@ export default function HomePage({
     () => free.filter((f) => f.item?.poster_path).slice(0, 15).map((f) => f.item),
     [free],
   );
-  const heroPlays = usePlayableKind()({ ...hero, media_type: "movie" });
 
   // All items for batch ratings fetch
   const allItems = useMemo(
@@ -293,8 +291,7 @@ export default function HomePage({
                 className="btn btn-primary"
                 onClick={() => onSelect(hero, { watch: true })}
               >
-                {heroPlays ? <PlayIcon /> : <ExternalLinkIcon size={16} />}{" "}
-                {t(heroPlays ? "home.watchNow" : "movie.where")}
+                <PlayIcon /> {t("home.watchNow")}
               </button>
               <button
                 className="btn btn-secondary"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildExternalPlayerUrl, getExternalPlayer, getProviderId,
+  buildExternalPlayerUrl, getAutomaticPlayerIds, getExternalPlayer, getProviderId,
   hasPlayerTemplate, isPlayerAvailable, needsImdb,
 } from "../src/utils/externalPlayers.js";
 
@@ -8,6 +8,16 @@ const movie = { type: "movie", id: 27205 };
 const episode = { type: "tv", id: 1396, season: 3, episode: 2 };
 
 describe("external players", () => {
+  it("orders automatic candidates and excludes unconfigured players", () => {
+    const ids = getAutomaticPlayerIds(episode);
+    expect(ids.slice(0, 2)).toEqual(["vidrift", "vidlove"]);
+    expect(ids).not.toContain("aether");
+    expect(ids).not.toContain("hianime");
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(getAutomaticPlayerIds(movie, "vidlove")[0]).toBe("vidlove");
+    expect(getAutomaticPlayerIds(movie, "unknown")[0]).toBe("vidrift");
+  });
+
   it("builds movie and episode URLs using the TMDB IDs", () => {
     expect(buildExternalPlayerUrl(getExternalPlayer("vidlove"), movie))
       .toContain("https://player.vidlove.cc/embed/movie/27205");
