@@ -22,6 +22,7 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 - Download the free films, with a choice of quality and format. See [Downloading free films](#downloading-free-films).
 - Explore curated free films and see viewing availability from JustWatch through TMDB.
 - Play personal videos with subtitles. Selected files remain on your device.
+- Use it on phones, tablets and wide screens, upright or on their side.
 - Customize themes, language, home layout, age limits, and navigation preferences.
 - Export and restore a backup of your browser data.
 

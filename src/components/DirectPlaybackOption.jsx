@@ -11,7 +11,7 @@ export default function DirectPlaybackOption({ enabled, onToggle }) {
       onClick={onToggle}
     >
       {enabled && <span aria-hidden="true">✓</span>}
-      {t("watch.direct.title")}
+      <span className="direct-playback-option__label">{t("watch.direct.title")}</span>
     </button>
   );
 }

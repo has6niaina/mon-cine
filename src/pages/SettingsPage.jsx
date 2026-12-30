@@ -68,7 +68,7 @@ function SettingsSelect({ value, onChange, options, style }) {
   return (
     <div
       ref={ref}
-      style={{ position: "relative", display: "inline-block", ...style }}
+      style={{ position: "relative", maxWidth: "100%", display: "inline-block", ...style }}
     >
       {/* Trigger button */}
       <button
@@ -197,6 +197,7 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
   const { t } = useTranslation();
   return (
     <div
+      className="cover-all"
       style={{
         position: "fixed",
         inset: 0,
@@ -305,6 +306,7 @@ function ConfirmDialog({
   const { t } = useTranslation();
   return (
     <div
+      className="cover-all"
       style={{
         position: "fixed",
         inset: 0,
@@ -486,6 +488,7 @@ function CleanRow({
 
   return (
     <div
+      className="setting-row"
       style={{
         display: "flex",
         alignItems: "flex-start",
@@ -1462,7 +1465,7 @@ function AppearanceSection() {
         >
           {t("settings.appearance.fontSize")}
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {[
             { id: "sm", label: t("settings.appearance.fontSmall") },
             { id: "normal", label: t("settings.appearance.fontNormal") },
@@ -2341,6 +2344,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
 
   return (
     <div
+      className="settings-bar"
       style={{
         position: "sticky",
         top: 0,
@@ -2360,7 +2364,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
         }}
       >
         {/* ── Search area ── */}
-        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8 }}>
           {searchOpen ? (
             <div
               ref={searchBarRef}
@@ -2604,7 +2608,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
         </div>
 
         {/* ── Jump to section dropdown ── */}
-        <div ref={navRef} style={{ position: "relative", flexShrink: 0 }}>
+        <div ref={navRef} className="settings-jump" style={{ position: "relative", flexShrink: 0 }}>
           <button
             onClick={() => setNavOpen((o) => !o)}
             style={{
@@ -2640,7 +2644,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
               <circle cx="3" cy="12" r="1" fill="currentColor" />
               <circle cx="3" cy="18" r="1" fill="currentColor" />
             </svg>
-            {t("settings.topBar.jumpToSection")}
+            <span className="settings-jump-label">{t("settings.topBar.jumpToSection")}</span>
             <svg
               width="12"
               height="12"
@@ -3543,6 +3547,7 @@ export default function SettingsPage({
               }}
             >
               <div
+                className="setting-row"
                 style={{
                   display: "flex",
                   alignItems: "flex-start",

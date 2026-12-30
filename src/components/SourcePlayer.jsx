@@ -143,7 +143,7 @@ export default function SourcePlayer({
         }}
       >
         <SourceIcon />
-        {labelOf(source, t)}
+        <span>{labelOf(source, t)}</span>
       </button>
       {preferenceControl}
       {(kind === "url" || kind === "archive") && (

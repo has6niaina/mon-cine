@@ -5138,3 +5138,380 @@ body.no-anim .hero-bg--featured { animation: none; }
   gap: 12px;
   margin-top: 8px;
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Every screen: phones, tablets, wide screens, upright or on their side
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Notches and rounded corners (the page now goes under them) */
+:root {
+  --sidebar: calc(72px + env(safe-area-inset-left));
+}
+.sidebar {
+  padding: calc(16px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+.main {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* A window opened by a page covers the menu bar too, instead of going under it */
+.main:has(.modal-overlay, .cast-overlay, .trailer-overlay, .cover-all, .source-dropdown--fixed) {
+  z-index: 101;
+}
+
+/* Windows never get taller than the visible part of the screen */
+.modal-overlay {
+  padding-top: min(80px, 10vh);
+  padding-bottom: 12px;
+}
+.modal-overlay > .search-box {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+.modal-overlay .search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.search-input {
+  min-width: 0;
+}
+.cast-modal,
+.trailer-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 24px);
+}
+.cast-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.trailer-modal {
+  /* the header, then a 16:9 picture that must fit in what is left */
+  max-width: min(960px, calc((100vh - 90px) * 16 / 9));
+}
+.cover-all > div {
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+
+/* Centred while it fits, scrolled from its top when it does not */
+.apikey-modal {
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 16px;
+}
+.apikey-box {
+  margin: auto;
+  padding: clamp(22px, 7vw, 48px);
+}
+
+.settings-jump > div {
+  max-height: calc(100vh - 140px);
+  max-width: calc(100vw - 24px);
+  overflow-y: auto;
+}
+
+/* A slim menu on screens that are wide but not high (a phone on its side) */
+@media (min-width: 721px) and (max-height: 620px) {
+  .sidebar {
+    gap: 2px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .sidebar-sep,
+  .sidebar-saved,
+  .sidebar-btn--help {
+    display: none;
+  }
+  .sidebar-logo {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 4px;
+  }
+  .sidebar-btn {
+    height: 42px;
+  }
+  .hero {
+    height: max(300px, 88vh);
+  }
+  .detail-content {
+    align-items: flex-start;
+  }
+  .detail-poster {
+    width: 130px;
+  }
+}
+@media (min-width: 721px) and (max-height: 350px) {
+  .sidebar-logo {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --sidebar: 0px;
+  }
+  .main {
+    padding-left: env(safe-area-inset-left);
+  }
+  .sidebar {
+    padding: 0 calc(4px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(4px + env(safe-area-inset-left));
+  }
+  .modal-overlay {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .search-input-wrap {
+    padding: 12px;
+    gap: 10px;
+  }
+  .search-input {
+    font-size: 16px;
+  }
+  .cast-modal-body {
+    padding: 16px 14px;
+  }
+  .cast-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .settings-bar {
+    padding: 0 18px !important;
+  }
+  .settings-search-label,
+  .settings-jump-label {
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .settings-bar button {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .settings-bar button svg {
+    flex-shrink: 0;
+  }
+  .settings-content button {
+    max-width: 100%;
+  }
+  .setting-row {
+    flex-wrap: wrap;
+    gap: 12px !important;
+  }
+  .setting-row > div:first-child {
+    flex: 1 1 100% !important;
+  }
+
+  /* The player takes the whole width: every bit counts on a phone */
+  .player-stage {
+    margin-inline: -18px;
+  }
+  .player-stage .player-wrap {
+    border-inline: none;
+    border-radius: 0;
+  }
+  .player-credit {
+    margin-inline: 18px;
+  }
+  .player-overlay-group {
+    top: 8px;
+    left: 8px;
+    right: 52px;
+  }
+  .player-overlay-btn {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .player-source-trigger {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .player-source-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-source-trigger svg {
+    flex-shrink: 0;
+  }
+  .vp-exit {
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+  }
+  .vp-bar {
+    padding: 10px 8px 2px;
+  }
+  .vp-row {
+    height: 38px;
+  }
+  .vp-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .vp-middle {
+    inset: 44px 0 58px;
+    gap: 13%;
+  }
+  .vp-seek10,
+  .vp-middle__play {
+    width: clamp(42px, 13vw, 60px);
+    height: clamp(42px, 13vw, 60px);
+  }
+  .vp-skip-part {
+    right: 10px;
+    bottom: 66px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  /* Room for "Skip intro" under the middle buttons */
+  .player-stage:not(:fullscreen) .vp:has(.vp-skip-part) .vp-middle {
+    inset: 44px 0 78px;
+  }
+  .player-stage:fullscreen .vp-skip-part {
+    bottom: 92px;
+    padding: 10px 18px;
+  }
+}
+
+/* The smallest phones, and a phone on its side with the bar at the bottom */
+@media (max-width: 380px) {
+  .direct-playback-option__label {
+    max-width: 62px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .apikey-title {
+    font-size: 38px;
+  }
+  .player-stage:not(:fullscreen) .vp:has(.vp-skip-part) .vp-middle button {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 720px) and (max-height: 420px) {
+  :root {
+    --tabbar: calc(46px + env(safe-area-inset-bottom));
+  }
+  .hero,
+  .hero--featured {
+    height: 300px;
+  }
+  .detail-content {
+    flex-direction: row;
+    padding-top: 28px;
+  }
+}
+
+/* The controls in full screen stay clear of the notch and of the home bar */
+.player-stage:fullscreen .vp-bar {
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.player-stage:fullscreen .player-overlay-group {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+.player-stage:fullscreen .vp-exit {
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+}
+
+/* The player is never higher than the screen, so its controls stay in sight */
+.player-stage:not(:fullscreen) {
+  max-width: calc((100vh - 90px) * 16 / 9);
+  margin-inline: auto;
+}
+@media (max-width: 720px) {
+  .player-stage:not(:fullscreen) {
+    max-width: none;
+    margin-inline: -18px;
+  }
+}
+@media (max-width: 720px) and (orientation: landscape) {
+  .player-stage:not(:fullscreen) {
+    max-width: calc((100vh - 62px) * 16 / 9);
+    margin-inline: auto;
+  }
+}
+
+/* Fingers: larger targets, no text shown "on hover", no zoom of the page when
+   a field is touched (iPhones do that under 16 px) */
+@media (pointer: coarse) {
+  input:not([type="range"], [type="checkbox"], [type="radio"]),
+  textarea {
+    font-size: 16px !important;
+  }
+  .btn,
+  .season-btn {
+    min-height: 40px;
+  }
+  .dl-toolbar__sort-btn,
+  .dl-toolbar__dir-btn,
+  .dl-toolbar__search-hint,
+  .settings-bar button,
+  .section-more {
+    min-height: 36px;
+  }
+  .source-dropdown__item {
+    min-height: 44px;
+  }
+  .history-remove-btn,
+  .cast-close-btn,
+  .trailer-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .vp-seek {
+    height: 22px;
+  }
+  .episode-desc-toggle {
+    padding: 8px 12px 8px 0;
+  }
+  [role="switch"]::after {
+    content: "";
+    position: absolute;
+    inset: -11px -4px;
+  }
+  .carousel-dots {
+    gap: 0;
+  }
+  .carousel-dot,
+  .carousel-dot--active {
+    width: 16px;
+    height: 30px;
+    border-radius: 0;
+    background: radial-gradient(circle, var(--border) 3px, transparent 3.6px);
+    transform: none;
+  }
+  .carousel-dot--active {
+    background: radial-gradient(circle, var(--red) 4.5px, transparent 5.1px);
+  }
+}
+@media (hover: none) {
+  .sidebar .tooltip,
+  .saved-thumb-tooltip {
+    display: none;
+  }
+  .search-history-remove,
+  .history-remove-btn {
+    opacity: 1 !important;
+  }
+}
+
+/* Very wide screens: the pictures grow instead of leaving empty room */
+@media (min-width: 1800px) {
+  .hero {
+    height: min(62vh, 820px);
+  }
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
