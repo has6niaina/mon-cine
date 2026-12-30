@@ -3,7 +3,7 @@
 // setup screen, settings, backup file name.
 export const APP_NAME = "Mon Ciné";
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 
 // Who holds the copyright on the changes made in this version.
 // The original author's credit (ORIGINAL_*) must stay: the GPL requires it.

@@ -6,6 +6,7 @@ import { storage } from "./storage";
 // Labels: "home.rows.<id>" in the translations
 export const HOME_ROWS = [
   { id: "continue" },
+  { id: "freeFilms" },
   { id: "recommended" },
   { id: "trendingMovies" },
   { id: "trendingTV" },
@@ -22,12 +23,14 @@ export function loadHomeLayout() {
   const savedVisible = storage.get("homeRowVisible");
   const knownIds = new Set(HOME_ROWS.map((r) => r.id));
 
-  const order = savedOrder
-    ? [
-        ...savedOrder.filter((id) => knownIds.has(id)),
-        ...DEFAULT_ROW_ORDER.filter((id) => !savedOrder.includes(id)),
-      ]
-    : DEFAULT_ROW_ORDER;
+  let order = DEFAULT_ROW_ORDER;
+  if (savedOrder) {
+    order = savedOrder.filter((id) => knownIds.has(id));
+    // A row added by an update takes its usual place, after the one before it
+    DEFAULT_ROW_ORDER.forEach((id, i) => {
+      if (!order.includes(id)) order.splice(order.indexOf(DEFAULT_ROW_ORDER[i - 1]) + 1, 0, id);
+    });
+  }
 
   const visible = savedVisible
     ? { ...DEFAULT_ROW_VISIBLE, ...savedVisible }

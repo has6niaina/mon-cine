@@ -38,6 +38,7 @@ import { useCredits } from "../utils/useCredits";
 import { useAutoplay } from "../utils/useAutoplay";
 import { fetchAniSkipTimings } from "../utils/aniSkip";
 import { findVideo, useLocalVideos } from "../utils/localVideos";
+import { useSources } from "../utils/playable";
 
 
 // ── Partial-circle progress icon (cached per pct tier) ───────────────────────
@@ -259,7 +260,7 @@ export default function TVPage({
   );
   const [selectedEp, setSelectedEp] = useState(null);
   const [playing, setPlaying] = useState(false); // the watch panel is open
-  const [autoStart, setAutoStart] = useState(false); // started by "up next"
+  const [watchMode, setWatchMode] = useState("play"); // "play" | "where"
   const [loading, setLoading] = useState(true);
   const [loadingSeason, setLoadingSeason] = useState(false);
   const [trailerKey, setTrailerKey] = useState(null);
@@ -275,7 +276,6 @@ export default function TVPage({
   const [introSkipMode] = useState(
     () => storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "off",
   );
-  const watchRef = useRef(null);
   const watchedRef = useRef(watched);
   watchedRef.current = watched;
 
@@ -723,17 +723,11 @@ export default function TVPage({
     introSkipMode,
   ]);
 
-  const openEpisode = useCallback((ep, auto) => {
+  const playEpisode = useCallback((ep) => {
     setSelectedEp(ep);
-    setAutoStart(auto);
+    setWatchMode("play");
     setPlaying(true);
-    if (!auto)
-      requestAnimationFrame(() =>
-        watchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
-      );
   }, []);
-  const playEpisode = useCallback((ep) => openEpisode(ep, false), [openEpisode]);
-  const playNextEpisode = useCallback((ep) => openEpisode(ep, true), [openEpisode]);
 
   const handleStart = useCallback(() => {
     if (!selectedEp) return;
@@ -771,6 +765,9 @@ export default function TVPage({
     [item.id, item.title, d.name, d.original_name, d.poster_path, year, selectedSeason],
   );
 
+  const media = useMemo(() => (selectedEp ? mediaFor(selectedEp) : null), [selectedEp, mediaFor]);
+  const { sources } = useSources(media);
+
   const ownVideos = useLocalVideos();
   const nextEp = useMemo(() => {
     if (!selectedEp || !currentSeasonEpisodes) return null;
@@ -790,7 +787,7 @@ export default function TVPage({
   const { autoplayCountdown, triggerAutoplay, cancelAutoplay, playNow } =
     useAutoplay({
       nextEp: nextIsOwned ? nextEp : null,
-      playEpisode: playNextEpisode,
+      playEpisode,
       restricted,
     });
 
@@ -925,7 +922,7 @@ export default function TVPage({
           </div>
 
           {playing && selectedEp && !restricted && (
-            <div className="section" ref={watchRef}>
+            <div className="section">
               <div
                 style={{
                   marginBottom: 12,
@@ -962,7 +959,8 @@ export default function TVPage({
                 )}
               </div>
               <WatchPanel
-                media={mediaFor(selectedEp)}
+                media={media}
+                sources={sources}
                 apiKey={apiKey}
                 playerSettings={playerSettings}
                 progressKey={currentProgressKey}
@@ -974,7 +972,8 @@ export default function TVPage({
                   cancelAutoplay();
                   setPlaying(false);
                 }}
-                autoStart={autoStart}
+                mode={watchMode}
+                onMode={setWatchMode}
                 skipTimings={skipTimings}
                 skipMode={introSkipMode}
               >
@@ -1255,7 +1254,7 @@ export default function TVPage({
                         selectedSeason={selectedSeason}
                         epPct={progress[pk] || 0}
                         epWatched={!!watched?.[pk]}
-                        playing={playing}
+                        playing={playing && sources.length > 0 && watchMode === "play"}
                         selectedEpNumber={selectedEp?.episode_number}
                         restricted={restricted}
                         onPlay={playEpisode}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, memo, useCallback, useMemo } from "react";
+import { useState, useEffect, memo, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   tmdbFetch,
@@ -19,6 +19,7 @@ import {
   RatingShieldIcon,
   RatingLockIcon,
   CastIcon,
+  ExternalLinkIcon,
 } from "../components/Icons";
 import TrailerModal from "../components/TrailerModal";
 import WatchPanel from "../components/WatchPanel";
@@ -32,6 +33,7 @@ import {
 } from "../utils/ageRating";
 import CastModal from "../components/CastModal";
 import { useCredits } from "../utils/useCredits";
+import { useSources } from "../utils/playable";
 
 export default function MoviePage({
   item,
@@ -47,10 +49,12 @@ export default function MoviePage({
   onMarkWatched,
   onMarkUnwatched,
   onSelect,
+  openWatch = false, // arrived through a "watch" button
 }) {
   const { t } = useTranslation();
   const [details, setDetails] = useState(null);
-  const [watching, setWatching] = useState(false);
+  const [watching, setWatching] = useState(openWatch ? "play" : null); // "play" | "where"
+  const [restart, setRestart] = useState(0);
   const [trailerKey, setTrailerKey] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
   const [showCast, setShowCast] = useState(false);
@@ -58,7 +62,6 @@ export default function MoviePage({
 
   const [anilistData, setAnilistData] = useState(null);
   const [collection, setCollection] = useState(null); // { name, parts }
-  const watchRef = useRef(null);
 
   // Derived: detect anime before any effects so effects can use it
   const isAnime = useMemo(
@@ -185,17 +188,20 @@ export default function MoviePage({
       id: item.id,
       titles: [d.title, d.original_title, item.title].filter(Boolean),
       year,
+      runtime: d.runtime,
       poster_path: d.poster_path,
     }),
-    [item.id, item.title, d.title, d.original_title, d.poster_path, year],
+    [item.id, item.title, d.title, d.original_title, d.runtime, d.poster_path, year],
   );
+  const { sources, checking } = useSources(media);
+  const canPlay = sources.length > 0;
+  const playing = canPlay && watching === "play";
 
-  const openWatch = useCallback(() => {
-    setWatching(true);
-    requestAnimationFrame(() =>
-      watchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-  }, []);
+  // Same as the original: a second press starts the film over
+  const watch = () => {
+    setRestart(playing ? (n) => n + 1 : 0);
+    setWatching(canPlay ? "play" : "where");
+  };
 
   const handleStart = useCallback(
     () => onHistory({ ...d, media_type: "movie" }),
@@ -338,8 +344,9 @@ export default function MoviePage({
                   {t("movie.restricted")}
                 </button>
               ) : (
-                <button className="btn btn-primary" onClick={openWatch}>
-                  <PlayIcon /> {t("movie.play")}
+                <button className="btn btn-primary" onClick={watch}>
+                  {canPlay ? <PlayIcon /> : <ExternalLinkIcon size={16} />}{" "}
+                  {t(playing ? "movie.restart" : canPlay ? "movie.play" : "movie.where")}
                 </button>
               )}
               {trailerKey &&
@@ -408,16 +415,21 @@ export default function MoviePage({
       </div>
 
       {watching && !restricted && !isUnreleased && (
-        <div className="section" ref={watchRef}>
+        <div className="section">
           <WatchPanel
             media={media}
+            sources={sources}
+            checking={checking}
+            mode={watching}
+            onMode={setWatching}
+            restart={restart}
             apiKey={apiKey}
             playerSettings={playerSettings}
             progressKey={progressKey}
             saveProgress={saveProgress}
             onMarkWatched={onMarkWatched}
             onStart={handleStart}
-            onClose={() => setWatching(false)}
+            onClose={() => setWatching(null)}
           />
 
           {displayPct > 0 && (

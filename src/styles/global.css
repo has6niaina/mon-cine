@@ -444,6 +444,7 @@ body,
 
 .section-title {
     font-family: var(--font-display);
+    font-weight: 400;
     font-size: 28px;
     letter-spacing: 1px;
     color: var(--text);
@@ -680,6 +681,10 @@ body.no-anim *::after {
     font-family: var(--font-body);
     font-size: 18px;
     color: var(--text);
+}
+
+.search-input:focus-visible {
+    outline: none;
 }
 
 .search-input::placeholder {
@@ -3101,15 +3106,32 @@ kbd {
     white-space: nowrap;
 }
 
+/* Safari draws its own menu button over the colours unless appearance is off */
 .app-select,
 .vp-speed {
-    background: var(--surface2);
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 7px 10px;
-    font: 500 13px var(--font-body);
+    border-radius: 8px;
+    padding: 9px 30px 9px 12px;
+    font: 500 13px/1.2 var(--font-body);
     max-width: 100%;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.app-select:hover,
+.vp-speed:hover {
+    border-color: var(--text3);
+}
+
+.app-select option,
+.vp-speed option {
+    background: var(--surface2);
+    color: var(--text);
 }
 
 .apikey-credit {
@@ -3185,6 +3207,41 @@ kbd {
     width: 100%;
     height: 100%;
     background: #000;
+}
+
+.player-stage:has(> .player-credit) {
+    display: flex;
+    flex-direction: column;
+}
+
+.player-credit {
+    order: 1;
+    margin: 8px 2px 0;
+    font-size: 12px;
+    color: var(--text3);
+}
+
+.player-credit a:hover {
+    color: var(--text);
+}
+
+.player-stage:fullscreen .player-credit {
+    display: none;
+}
+
+.player-stage:fullscreen {
+    display: flex;
+    background: #000;
+}
+
+.player-stage:fullscreen .player-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
 }
 
 .vp--fullscreen {
@@ -3287,13 +3344,15 @@ kbd {
 }
 
 .vp--idle .vp-bar,
-.vp--idle .vp-exit {
+.vp--idle .vp-exit,
+.vp--idle .player-overlay-group {
     opacity: 0;
     pointer-events: none;
 }
 
 /* Keyboard users must see what they focus */
 .vp-bar:has(:focus-visible),
+.player-overlay-group:has(:focus-visible, [aria-expanded="true"]),
 .vp-exit:focus-visible {
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -3381,10 +3440,12 @@ kbd {
 }
 
 .vp-speed {
-    background: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
+    background-position: right 6px center;
+    background-size: 10px;
     color: #fff;
     border-color: rgba(255, 255, 255, 0.25);
-    padding: 5px 6px;
+    padding: 6px 20px 6px 8px;
 }
 
 .vp-speed option {
@@ -3571,62 +3632,305 @@ kbd {
     border-radius: 9px;
 }
 
-.watch-films {
-    list-style: none;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.watch-note {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text2);
+    margin: -4px 0 16px;
 }
 
-.watch-films button {
+/* ── Buttons over the player (top left, as in the original) ──────────────── */
+.player-overlay-group {
+    position: absolute;
+    top: 12px;
+    left: 12px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    width: 100%;
-    text-align: left;
-    background: var(--surface3);
+    gap: 6px;
+    z-index: 12;
+    transition: opacity 0.25s ease;
+}
+
+.player-overlay-btn {
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
     border: 1px solid var(--border);
+    color: var(--text);
     border-radius: 8px;
-    color: var(--text2);
+    padding: 7px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
-    padding: 8px;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s;
+}
+
+.player-overlay-btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+.player-overlay-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.source-dropdown {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 230px;
+    max-width: min(360px, calc(100vw - 24px));
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--bg) 60%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.source-dropdown--fixed {
+    position: fixed;
+    z-index: 9999;
+}
+
+.source-dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text2);
+    text-align: left;
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 6px;
     cursor: pointer;
 }
 
-.watch-films button:hover {
-    border-color: var(--red);
-}
-
-.watch-films button img {
-    width: 64px;
-    height: 44px;
-    object-fit: cover;
-    border-radius: 5px;
-    background: var(--surface);
-}
-
-.watch-films button span {
-    flex: 1;
-    min-width: 0;
-}
-
-.watch-films button strong {
-    display: block;
-    color: var(--text);
-    font-size: 13px;
-}
-
-.watch-films button svg {
-    width: 18px;
-    height: 18px;
+.source-dropdown__item svg {
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
 }
 
-.watch-films a {
-    font-size: 12px;
-    text-decoration: underline;
+.source-dropdown__item:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+}
+
+.source-dropdown__item--active {
+    color: var(--text);
+    background: var(--red-dim);
+}
+
+.source-dropdown__item--active::before {
+    content: "✓";
+    color: var(--red);
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.source-dropdown__tag {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(139, 92, 246, 0.2);
+    color: #a78bfa;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.source-dropdown__note {
+    font-size: 10px;
     color: var(--text3);
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.source-dropdown__sep {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 6px;
+}
+
+/* ── Titles that play in the app ─────────────────────────────────────────── */
+.card-badge--plays,
+.carousel-plays-badge {
+    background: #1f7a45;
+    color: #fff;
+    border-color: rgba(72, 199, 116, 0.6);
+}
+
+.type-plays {
+    background: rgba(72, 199, 116, 0.15);
+    color: #48c774;
+    border: 1px solid rgba(72, 199, 116, 0.45);
+}
+
+.playable-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.playable-filter svg {
+    width: 13px;
+    height: 13px;
+}
+
+.search-filters {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.library-none {
+    padding: 0 48px;
+    color: var(--text3);
+}
+
+.section-more {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font: 500 13px var(--font-body);
+    letter-spacing: 0;
+    cursor: pointer;
+}
+
+.section-more:hover {
+    color: var(--text);
+}
+
+.section-more svg {
+    width: 15px;
+    height: 15px;
+}
+
+.classics-picks {
+    margin-bottom: 40px;
+}
+
+.classics-picks .classics-notice {
+    margin-top: 16px;
+}
+
+/* ── Position in one of the user's videos ────────────────────────────────── */
+.position {
+    position: relative;
+    display: inline-flex;
+    margin-top: 6px;
+}
+
+.dl-progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface3);
+    border: none;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.dl-progress-pill--active {
+    color: var(--text);
+}
+
+.dl-progress-pill--empty {
+    color: var(--text3);
+}
+
+.dl-progress-pill__edit-icon {
+    opacity: 0.5;
+}
+
+.position-box {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 50;
+    width: 310px;
+    max-width: calc(100vw - 60px);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+.position-head,
+.position-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.position-head {
+    font-size: 12px;
+    color: var(--text3);
+    font-variant-numeric: tabular-nums;
+}
+
+.position-head strong {
+    font-size: 16px;
+    color: var(--text);
+}
+
+.position-head .btn {
+    margin-left: auto;
+    padding: 2px;
+}
+
+.position-box input[type="range"] {
+    width: 100%;
+    accent-color: var(--red);
+}
+
+.position-row .btn,
+.section-more {
+    white-space: nowrap;
+}
+
+.position-time {
+    flex: 1;
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 4px;
+    color: var(--text3);
+}
+
+.position-time:focus-within {
+    border-color: var(--red);
+}
+
+.position-time input {
+    width: 22px;
+    background: none;
+    border: none;
+    outline: none;
+    text-align: center;
+    color: var(--text);
+    font: 600 13px var(--font-body);
 }
 
 /* ── Classics and My videos ──────────────────────────────────────────────── */
@@ -3965,7 +4269,7 @@ button.search-result {
     }
 
     .vp-speed {
-        padding: 5px 2px;
+        padding: 6px 18px 6px 6px;
     }
 
     .settings-search-label {

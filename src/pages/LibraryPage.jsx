@@ -1,16 +1,18 @@
 import { useCallback, useMemo, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
+import PlayableFilter from "../components/PlayableFilter";
 import { imgUrl } from "../utils/api";
 import { EyeIcon, WatchedIcon } from "../components/Icons";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
+import { usePlayableKind } from "../utils/playable";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 
 export default function LibraryPage({
   history,
-  inProgress,
-  saved,
+  inProgress: allInProgress,
+  saved: allSaved,
   progress,
   onSelect,
   watched,
@@ -19,9 +21,13 @@ export default function LibraryPage({
   onRemoveHistory,
 }) {
   const { t, i18n } = useTranslation();
+  const playableKind = usePlayableKind();
+  const [playableOnly, setPlayableOnly] = useState(false);
+  const inProgress = playableOnly ? allInProgress.filter(playableKind) : allInProgress;
+  const saved = playableOnly ? allSaved.filter(playableKind) : allSaved;
   const allItems = useMemo(
-    () => [...inProgress, ...saved],
-    [inProgress, saved],
+    () => [...allInProgress, ...allSaved],
+    [allInProgress, allSaved],
   );
   const { ratingsMap, ageLimitSetting } = useRatings(allItems);
 
@@ -50,7 +56,14 @@ export default function LibraryPage({
       <div className="library-header">
         <div className="library-title">{t("library.title")}</div>
         <div className="library-sub">{t("library.subtitle")}</div>
+        {allItems.length > 0 && (
+          <PlayableFilter on={playableOnly} onChange={setPlayableOnly} style={{ marginTop: 14 }} />
+        )}
       </div>
+
+      {playableOnly && !inProgress.length && !saved.length && (
+        <p className="library-none">{t("playable.none")}</p>
+      )}
 
       {inProgress.length > 0 && (
         <div className="library-section">

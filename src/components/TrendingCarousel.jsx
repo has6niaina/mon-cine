@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { imgUrl, isAnimeContent } from "../utils/api";
+import { usePlayableKind } from "../utils/playable";
 import { StarIcon, ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
 const VISIBLE = 5;
@@ -46,6 +47,7 @@ const CarouselSlot = memo(function CarouselSlot({
   ageRating,
   restricted,
   isAnime,
+  plays, // "free" | "own" | null
 }) {
   const { t } = useTranslation();
   const isCenter = offset === 0;
@@ -126,8 +128,10 @@ const CarouselSlot = memo(function CarouselSlot({
             <RatingBadge cert={ageRating} restricted={restricted} />
           </div>
         )}
-        {isCenter && isAnime && (
-          <div className="carousel-anime-badge">{t("trending.anime")}</div>
+        {isCenter && plays ? (
+          <div className="carousel-anime-badge carousel-plays-badge">{t(`mediaCard.plays.${plays}`)}</div>
+        ) : (
+          isCenter && isAnime && <div className="carousel-anime-badge">{t("trending.anime")}</div>
         )}
       </div>
 
@@ -155,9 +159,11 @@ export default function TrendingCarousel({
   onSelect,
   title,
   titleHighlight,
+  action, // button at the end of the title line
   ratingsMap = {},
 }) {
   const { t } = useTranslation();
+  const playableKind = usePlayableKind();
   const count = items.length;
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
@@ -384,6 +390,7 @@ export default function TrendingCarousel({
         ) : (
           title
         )}
+        {action}
       </div>
 
       <div
@@ -418,6 +425,7 @@ export default function TrendingCarousel({
                 ageRating={isCenter ? ratingData.cert : null}
                 restricted={isCenter ? ratingData.restricted : false}
                 isAnime={isCenter ? isAnimeContent(items[idx]) : false}
+                plays={isCenter ? playableKind(items[idx]) : null}
               />
             );
           })}

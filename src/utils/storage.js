@@ -135,6 +135,7 @@ const CACHE_KEYS = [
   "ratingsCache",
   "trendingCache",
   "watchRegions",
+  "freeFilms",
 ];
 
 /** Size of the re-downloadable data kept in the browser. */

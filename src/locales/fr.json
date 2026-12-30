@@ -10,7 +10,7 @@
     "search": "Rechercher (Ctrl+F)",
     "home": "Accueil",
     "library": "Bibliothèque et historique",
-    "classics": "Classiques",
+    "classics": "Films gratuits",
     "videos": "Mes vidéos",
     "remove": "Retirer",
     "help": "Aide et raccourcis (?)",
@@ -318,7 +318,7 @@
       "description": "Choisis la page qui s'ouvre au lancement de {{app}}.",
       "home": "🏠  Accueil",
       "history": "🕐  Bibliothèque et historique",
-      "classics": "🎞  Classiques",
+      "classics": "🎞  Films gratuits",
       "videos": "📁  Mes vidéos"
     }
   },
@@ -410,7 +410,9 @@
     "markWatched": "✓ Marquer comme vu",
     "notStarted": "⊘ Non commencé",
     "back": "Retour",
-    "markProgress": "Marquer la progression :"
+    "markProgress": "Marquer la progression :",
+    "restart": "Recommencer",
+    "where": "Où regarder"
   },
   "home": {
     "rows": {
@@ -418,7 +420,8 @@
       "recommended": "Recommandé pour toi",
       "trendingMovies": "Films du moment",
       "trendingTV": "Séries du moment",
-      "topRated": "Les mieux notés"
+      "topRated": "Les mieux notés",
+      "freeFilms": "Gratuits, à lire tout de suite"
     },
     "offline": {
       "title": "Pas de connexion internet",
@@ -427,7 +430,8 @@
     },
     "heroType": "Tendance · Film",
     "watchNow": "Regarder",
-    "moreInfo": "Plus d'infos"
+    "moreInfo": "Plus d'infos",
+    "seeAll": "Tout voir"
   },
   "mediaCard": {
     "noImage": "Pas d'image",
@@ -437,7 +441,11 @@
     "badgeTV": "SÉRIE",
     "badgeHD": "FILM",
     "markWatched": "✓ Marquer comme vu",
-    "markUnwatched": "↩ Marquer comme non vu"
+    "markUnwatched": "↩ Marquer comme non vu",
+    "plays": {
+      "free": "GRATUIT",
+      "own": "MA VIDÉO"
+    }
   },
   "trending": {
     "ageRestricted": "Au-dessus de ta limite d'âge",
@@ -559,12 +567,12 @@
     "changes": "modifications de cette version",
     "licence": "Logiciel libre sous <gpl>licence GNU GPL version 3</gpl>, sans garantie : tu peux l'utiliser, le modifier et le partager sous la même licence.",
     "source": "<src>Code source de cette version</src>",
-    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films du domaine public : <ia>Internet Archive</ia>. Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>."
+    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films gratuits : <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> et <bl>Blender Foundation</bl> (CC BY). Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>."
   },
   "classics": {
-    "title": "CLASSIQUES",
-    "subtitle": "Des films gratuits du domaine public, venant d'Internet Archive.",
-    "search": "Chercher un film classique…",
+    "title": "FILMS GRATUITS",
+    "subtitle": "Des films complets, gratuits et légaux, à lire directement dans la page.",
+    "search": "Chercher un film gratuit…",
     "count_one": "{{formatted}} film",
     "count_other": "{{formatted}} films",
     "more": "Afficher plus",
@@ -581,6 +589,13 @@
       "scifi": "Science-fiction",
       "western": "Western",
       "animation": "Animation"
+    },
+    "picks": "Notre sélection",
+    "archive": "Encore plus sur Internet Archive",
+    "picksNotice": "Films hébergés par Wikimedia Commons : domaine public aux États-Unis, ou films ouverts de la Fondation Blender sous licence Creative Commons BY. Vérifie les règles de ton pays avant de partager ou de réutiliser un film.",
+    "licence": {
+      "publicDomain": "Domaine public",
+      "blender": "© Blender Foundation, CC BY"
     }
   },
   "player": {
@@ -605,7 +620,11 @@
     "skipIntro": "Passer l'intro",
     "skipOutro": "Passer le générique",
     "introMarker": "Intro",
-    "outroMarker": "Générique"
+    "outroMarker": "Générique",
+    "changeSource": "Changer de source",
+    "sourcePage": "Page et licence du film",
+    "cannotLoad": "Ce film ne s'est pas chargé.",
+    "cannotLoadHint": "Vérifie ta connexion, puis relance-le. Tu peux aussi choisir une autre source en haut à gauche."
   },
   "videos": {
     "title": "MES VIDÉOS",
@@ -654,10 +673,17 @@
       "session": "Ajoute ce fichier de nouveau : le navigateur l'oublie quand la page se ferme.",
       "notVideo": "Ce n'est pas un fichier vidéo.",
       "noVideoFound": "Aucun fichier vidéo trouvé."
-    }
+    },
+    "setPosition": "Changer la position",
+    "notStarted": "Pas commencé",
+    "setTo": "Valider",
+    "reset": "Effacer",
+    "hours": "Heures",
+    "minutes": "Minutes",
+    "seconds": "Secondes"
   },
   "watch": {
-    "title": "Comment regarder",
+    "title": "Où regarder",
     "own": {
       "title": "Ton fichier vidéo",
       "text": "Lis un fichier que tu as déjà sur cet ordinateur. Il n'est envoyé nulle part.",
@@ -675,15 +701,21 @@
         "rent": "Location",
         "buy": "Achat"
       },
-      "none": "Aucun service indiqué dans ce pays pour le moment.",
+      "none": "Aucun service n'est indiqué pour {{country}}. La liste vient de JustWatch et peut être incomplète pour ce pays : le titre y est peut-être disponible quand même. Tu peux aussi regarder un autre pays.",
       "error": "Impossible de charger la liste des services.",
       "open": "Voir les offres",
       "credit": "Données fournies par JustWatch via TMDB."
     },
-    "archive": {
-      "title": "Domaine public : gratuit",
-      "text": "Ce film peut se regarder ici, depuis Internet Archive.",
-      "source": "Voir sur archive.org"
+    "notIncluded": "{{app}} ne contient pas ce film : tu peux ouvrir ton propre fichier, ou voir les services légaux qui le proposent.",
+    "notIncludedEpisode": "{{app}} ne contient pas cet épisode : tu peux ouvrir ton propre fichier, ou voir les services légaux qui le proposent.",
+    "included": "Tu peux regarder ce titre ici, tout de suite.",
+    "here": {
+      "title": "Dans {{app}}"
     }
+  },
+  "playable": {
+    "only": "Lisibles maintenant",
+    "hint": "Seulement les films gratuits et tes propres vidéos",
+    "none": "Aucun titre lisible tout de suite dans cette liste."
   }
 }

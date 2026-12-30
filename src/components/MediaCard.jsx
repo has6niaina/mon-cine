@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { imgUrl, isAnimeContent } from "../utils/api";
+import { usePlayableKind } from "../utils/playable";
 import {
   PlayIcon,
   FilmIcon,
@@ -21,6 +22,7 @@ const MediaCard = memo(function MediaCard({
   restricted,
 }) {
   const { t } = useTranslation();
+  const plays = usePlayableKind()(item); // "free" | "own" | null
   const title = item.title || item.name;
   const year = (item.release_date || item.first_air_date || "").slice(0, 4);
   const isTV = item.media_type === "tv";
@@ -151,15 +153,17 @@ const MediaCard = memo(function MediaCard({
           </div>
         </div>
         <span
-          className={`card-badge${isUnreleased ? " card-badge--unreleased" : ""}${isAnime && !isUnreleased ? " card-badge--anime" : ""}`}
+          className={`card-badge${isUnreleased ? " card-badge--unreleased" : ""}${plays ? " card-badge--plays" : isAnime && !isUnreleased ? " card-badge--anime" : ""}`}
         >
           {isUnreleased
             ? t("mediaCard.badgeSoon")
-            : isAnime
-              ? t("mediaCard.badgeAnime")
-              : isTV
-                ? t("mediaCard.badgeTV")
-                : t("mediaCard.badgeHD")}
+            : plays
+              ? t(`mediaCard.plays.${plays}`)
+              : isAnime
+                ? t("mediaCard.badgeAnime")
+                : isTV
+                  ? t("mediaCard.badgeTV")
+                  : t("mediaCard.badgeHD")}
         </span>
       </div>
 

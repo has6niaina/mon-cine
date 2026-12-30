@@ -36,6 +36,9 @@ export default function VideoPlayer({
   onError,
   skipTimings, // { intro?, outro? } from AniSkip
   skipMode = "off",
+  online, // the video comes from a site, not from a file of the user
+  fromStart, // ignore the saved position
+  overlay, // buttons in the top left corner
   children, // drawn over the video ("up next")
 }) {
   const { t } = useTranslation();
@@ -50,7 +53,7 @@ export default function VideoPlayer({
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [speed, setSpeed] = useState(1);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement);
   const [controls, setControls] = useState(true);
   const [waiting, setWaiting] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -100,8 +103,9 @@ export default function VideoPlayer({
   const handleLoaded = () => {
     const v = videoRef.current;
     setDuration(v.duration);
+    if (Number.isFinite(v.duration)) storage.set("duration_" + progressKey, Math.floor(v.duration));
     v.playbackRate = speed;
-    const start = storage.get("dlTime_" + progressKey) || 0;
+    const start = fromStart ? 0 : storage.get("dlTime_" + progressKey) || 0;
     // Close to the end means "watch again", not "resume"
     if (start > 5 && start < v.duration * 0.95) v.currentTime = start;
   };
@@ -176,8 +180,9 @@ export default function VideoPlayer({
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    // The stage stays when the next episode replaces this one
     else if (wrapRef.current?.requestFullscreen)
-      wrapRef.current.requestFullscreen().catch(() => {});
+      (wrapRef.current.closest(".player-stage") || wrapRef.current).requestFullscreen().catch(() => {});
     // iPhone: only the video itself can go full screen
     else videoRef.current?.webkitEnterFullscreen?.();
   }, []);
@@ -272,7 +277,7 @@ export default function VideoPlayer({
   }, []);
   useEffect(() => () => clearTimeout(hideTimer.current), []);
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === wrapRef.current);
+    const onChange = () => setFullscreen(!!document.fullscreenElement?.contains(wrapRef.current));
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
@@ -384,8 +389,8 @@ export default function VideoPlayer({
       )}
       {failed && (
         <div className="vp-center vp-error" role="alert">
-          <strong>{t("player.cannotPlay")}</strong>
-          <span>{t("player.cannotPlayHint")}</span>
+          <strong>{t(online ? "player.cannotLoad" : "player.cannotPlay")}</strong>
+          <span>{t(online ? "player.cannotLoadHint" : "player.cannotPlayHint")}</span>
         </div>
       )}
       {flash && (
@@ -394,6 +399,7 @@ export default function VideoPlayer({
         </div>
       )}
 
+      {overlay}
       <button
         className="vp-btn vp-exit"
         onClick={() => {

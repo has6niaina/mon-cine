@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import ArchivePlayer from "../components/ArchivePlayer";
+import MediaCard from "../components/MediaCard";
+import SourcePlayer from "../components/SourcePlayer";
 import { ExternalLinkIcon, PlayIcon, SearchIcon, WatchedIcon } from "../components/Icons";
-import { detailsUrl, GENRES, searchFilms, thumbUrl } from "../utils/archive";
+import { detailsUrl, GENRES, searchFilms, searchWords, thumbUrl } from "../utils/archive";
+import { filmKey, filmPage, filmSources, filmThumb, licenceKey, useFreeFilms } from "../utils/freeFilms";
 
 const keyOf = (film) => `archive_${film.id}`;
 
-/** Public-domain films of the Internet Archive: browse, search and watch. */
+/** Free films: the built-in list, then a search in the Internet Archive. */
 export default function ClassicsPage({
+  onSelect,
   playerSettings,
   saveProgress,
   progress,
   watched,
   onMarkWatched,
+  onMarkUnwatched,
 }) {
   const { t, i18n } = useTranslation();
   const [input, setInput] = useState("");
@@ -23,7 +27,7 @@ export default function ClassicsPage({
   const [total, setTotal] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [attempt, setAttempt] = useState(0);
-  const [current, setCurrent] = useState(null);
+  const [current, setCurrent] = useState(null); // { key, title, info, page, sources }
   const playerRef = useRef(null);
 
   useEffect(() => {
@@ -54,6 +58,16 @@ export default function ClassicsPage({
     return () => controller.abort();
   }, [text, genre, page, attempt]);
 
+  const free = useFreeFilms();
+  const picks = useMemo(() => {
+    const words = searchWords(text.toLowerCase());
+    return free.filter(({ film, item }) => {
+      if (genre !== "all" && !film.genres.includes(genre)) return false;
+      const name = searchWords([film.title, ...(film.also || []), item?.title, film.year].join(" ").toLowerCase());
+      return words.every((w) => name.some((n) => n.startsWith(w)));
+    });
+  }, [free, genre, text]);
+
   const open = useCallback((film) => {
     setCurrent(film);
     requestAnimationFrame(() =>
@@ -69,10 +83,10 @@ export default function ClassicsPage({
       <div ref={playerRef} style={{ scrollMarginTop: 24 }}>
         {current && (
           <div className="classics-player">
-            <ArchivePlayer
-              key={current.id}
-              film={current}
-              progressKey={keyOf(current)}
+            <SourcePlayer
+              key={current.key}
+              sources={current.sources}
+              progressKey={current.key}
               playerSettings={playerSettings}
               saveProgress={saveProgress}
               onMarkWatched={onMarkWatched}
@@ -82,16 +96,16 @@ export default function ClassicsPage({
               <div>
                 <strong>{current.title}</strong>
                 <span>
-                  {[current.year, current.creator].filter(Boolean).join(" · ")}
+                  {current.info}
                 </span>
               </div>
               <a
                 className="btn btn-ghost btn-sm"
-                href={detailsUrl(current.id)}
+                href={current.page}
                 target="_blank"
                 rel="noreferrer"
               >
-                <ExternalLinkIcon /> {t("watch.archive.source")}
+                <ExternalLinkIcon /> {t("player.sourcePage")}
               </a>
             </div>
           </div>
@@ -126,6 +140,46 @@ export default function ClassicsPage({
         </div>
       </div>
 
+      {picks.length > 0 && (
+        <section className="classics-picks">
+          <h2 className="section-title">{t("classics.picks")}</h2>
+          <div className="cards-grid">
+            {picks.map(({ film, item }) =>
+              item ? (
+                <MediaCard
+                  key={film.file}
+                  item={item}
+                  onClick={() => onSelect(item)}
+                  progress={progress[`movie_${item.id}`] || 0}
+                  watched={watched}
+                  onMarkWatched={onMarkWatched}
+                  onMarkUnwatched={onMarkUnwatched}
+                />
+              ) : (
+                <FilmCard
+                  key={film.file}
+                  film={{ title: film.title, year: film.year }}
+                  image={filmThumb(film)}
+                  pct={progress[filmKey(film)] || 0}
+                  watched={!!watched[filmKey(film)]}
+                  onOpen={() =>
+                    open({
+                      key: filmKey(film),
+                      title: film.title,
+                      info: `${film.year} · ${t(`classics.licence.${licenceKey(film)}`)}`,
+                      page: filmPage(film),
+                      sources: filmSources(film),
+                    })
+                  }
+                />
+              ),
+            )}
+          </div>
+          <p className="classics-notice">{t("classics.picksNotice")}</p>
+        </section>
+      )}
+
+      <h2 className="section-title">{t("classics.archive")}</h2>
       {total != null && status === "ready" && films.length > 0 && (
         <p className="classics-count">
           {t("classics.count", { count: total, formatted: total.toLocaleString(i18n.language) })}
@@ -137,9 +191,20 @@ export default function ClassicsPage({
           <FilmCard
             key={f.id}
             film={f}
+            image={thumbUrl(f.id)}
             pct={progress[keyOf(f)] || 0}
             watched={!!watched[keyOf(f)]}
-            onOpen={open}
+            onOpen={() =>
+              open({
+                key: keyOf(f),
+                title: f.title,
+                info: [f.year, f.creator].filter(Boolean).join(" · "),
+                page: detailsUrl(f.id),
+                sources: [
+                  { id: f.id, kind: "archive", label: "Internet Archive", film: f, page: detailsUrl(f.id) },
+                ],
+              })
+            }
           />
         ))}
       </div>
@@ -173,14 +238,14 @@ export default function ClassicsPage({
   );
 }
 
-function FilmCard({ film, pct, watched, onOpen }) {
+function FilmCard({ film, image, pct, watched, onOpen }) {
   return (
     <button
       className={`card classics-card${watched ? " ep-watched" : ""}`}
-      onClick={() => onOpen(film)}
+      onClick={onOpen}
     >
       <div className="card-poster">
-        <img src={thumbUrl(film.id)} alt="" loading="lazy" />
+        <img src={image} alt="" loading="lazy" />
         <div className="card-overlay">
           <div className="card-play">
             <PlayIcon />

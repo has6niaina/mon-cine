@@ -26,6 +26,7 @@ import {
 } from "./utils/appearance";
 import { getSchedule, isBackupDue, runScheduledBackup } from "./utils/backup";
 import { tmdbFetch, setApiErrorHandlers } from "./utils/api";
+import { loadFreeFilms } from "./utils/freeFilms";
 import { fromHash, toHash } from "./utils/route";
 
 import Sidebar from "./components/Sidebar";
@@ -402,6 +403,14 @@ export default function App() {
     fetchTrending();
   }, [fetchTrending]);
 
+  // Find the pages of the free films, now and when the language changes
+  useEffect(() => {
+    const load = () => loadFreeFilms(offline ? null : apiKey);
+    load();
+    window.addEventListener("app:tmdb-lang-changed", load);
+    return () => window.removeEventListener("app:tmdb-lang-changed", load);
+  }, [apiKey, offline]);
+
   const retryHome = useCallback(() => {
     if (offline) return;
     fetchTrending();
@@ -465,6 +474,8 @@ export default function App() {
   // Every page is an entry of the browser's history, so its own back and
   // forward buttons work. The ref keeps navigate() stable.
   const locationRef = useRef(location);
+  // The film whose page must open with the player
+  const openWatchRef = useRef(null);
   const go = useCallback((next) => {
     locationRef.current = next;
     setLocation(next);
@@ -476,6 +487,7 @@ export default function App() {
     const { page: pg, selected: sel } = locationRef.current;
     window.history.replaceState(locationRef.current, "", toHash(pg, sel));
     const onPop = (e) => {
+      openWatchRef.current = null;
       const next = e.state?.page
         ? e.state
         : { idx: 0, ...(fromHash(window.location.hash) || { page: "home", selected: null }) };
@@ -587,7 +599,8 @@ export default function App() {
   );
 
   const handleSelectResult = useCallback(
-    (item) => {
+    (item, { watch = false } = {}) => {
+      openWatchRef.current = watch ? item.id : null;
       navigate(item.media_type === "tv" ? "tv" : "movie", item);
     },
     [navigate],
@@ -866,6 +879,7 @@ export default function App() {
                 onMarkUnwatched={markUnwatched}
                 history={history}
                 apiKey={apiKey}
+                onNavigate={navigate}
               />
             )}
             {page === "movie" && selected && (
@@ -884,6 +898,7 @@ export default function App() {
                 onMarkWatched={markWatched}
                 onMarkUnwatched={markUnwatched}
                 onSelect={handleSelectResult}
+                openWatch={openWatchRef.current === selected.id}
               />
             )}
             {page === "tv" && selected && (
@@ -940,6 +955,7 @@ export default function App() {
             )}
             {page === "classics" && (
               <ClassicsPage
+                onSelect={handleSelectResult}
                 playerSettings={playerSettings}
                 saveProgress={saveProgress}
                 progress={progress}

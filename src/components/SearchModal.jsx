@@ -1,5 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { tmdbFetch, imgUrl } from "../utils/api";
+import { useFreeFilms } from "../utils/freeFilms";
+import { usePlayableKind } from "../utils/playable";
+import PlayableFilter from "./PlayableFilter";
 import { SearchIcon, CloseIcon } from "./Icons";
 import { storage } from "../utils/storage";
 import { useTranslation, Trans } from "react-i18next";
@@ -18,7 +21,10 @@ function saveHistory(history) {
 export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
+  const [found, setResults] = useState([]);
+  const [playableOnly, setPlayableOnly] = useState(false);
+  const playableKind = usePlayableKind();
+  const free = useFreeFilms();
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState(loadHistory);
   const inputRef = useRef();
@@ -43,9 +49,7 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
         );
         if (mounted) {
           setResults(
-            (data.results || [])
-              .filter((r) => r.media_type !== "person")
-              .slice(0, 12),
+            (data.results || []).filter((r) => r.media_type !== "person"),
           );
         }
       } catch {}
@@ -108,7 +112,22 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
     if (e.key === "Enter" && query.trim()) addToHistory(query);
   };
 
-  const showHistory = !query && history.length > 0;
+  // Playable only: the free films whose title fits come first
+  const results = useMemo(() => {
+    if (!playableOnly) return found.slice(0, 12);
+    const plain = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const wanted = plain(query.trim());
+    const films = free
+      .filter((f) => f.item && [f.film.title, f.item.title].some((x) => plain(x).includes(wanted)))
+      .map((f) => f.item);
+    const known = new Set(films.map((f) => f.id));
+    return [
+      ...films,
+      ...found.filter((r) => playableKind(r) && !(r.media_type === "movie" && known.has(r.id))),
+    ];
+  }, [found, free, playableKind, playableOnly, query]);
+
+  const showHistory = !query && !playableOnly && history.length > 0;
 
   return (
     <div
@@ -140,6 +159,10 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
           )}
         </div>
 
+        <div className="search-filters">
+          <PlayableFilter on={playableOnly} onChange={setPlayableOnly} />
+        </div>
+
         <div className="search-results">
           {offline && (
             <div
@@ -164,14 +187,16 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
             </div>
           )}
 
-          {!loading && query && results.length === 0 && (
-            <div className="search-empty">{t("search.noResults", { query })}</div>
+          {!loading && (query || playableOnly) && results.length === 0 && (
+            <div className="search-empty">
+              {playableOnly ? t("playable.none") : t("search.noResults", { query })}
+            </div>
           )}
 
           {!loading &&
             results.map((r) => (
               <div
-                key={r.id}
+                key={`${r.media_type}_${r.id}`}
                 className="search-result"
                 onClick={() => handleSelect(r)}
               >
@@ -190,6 +215,11 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
                     {r.vote_average ? ` · ★ ${r.vote_average.toFixed(1)}` : ""}
                   </div>
                 </div>
+                {playableKind(r) && (
+                  <span className="search-result-type type-plays">
+                    {t(`mediaCard.plays.${playableKind(r)}`)}
+                  </span>
+                )}
                 <span
                   className={`search-result-type ${r.media_type === "tv" ? "type-tv" : "type-movie"}`}
                 >
@@ -228,7 +258,7 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
             </div>
           )}
 
-          {!query && history.length === 0 && (
+          {!query && !playableOnly && history.length === 0 && (
             <div className="search-hint">
               <Trans i18nKey="search.hint" components={{ kbd: <kbd /> }} />
             </div>

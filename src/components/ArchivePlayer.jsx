@@ -8,7 +8,7 @@ import { CloseIcon } from "./Icons";
  * Plays an Internet Archive film: in the app's own player when a file the
  * browser can read exists, else in the Archive's official embedded player.
  */
-export default function ArchivePlayer({ film, onExit, ...player }) {
+export default function ArchivePlayer({ film, onExit, overlay, ...player }) {
   const { t } = useTranslation();
   const [src, setSrc] = useState(null); // null = looking | "" = embed | url
 
@@ -25,7 +25,7 @@ export default function ArchivePlayer({ film, onExit, ...player }) {
 
   if (src)
     return (
-      <VideoPlayer {...player} src={src} onExit={onExit} onError={() => setSrc("")} />
+      <VideoPlayer {...player} src={src} onExit={onExit} overlay={overlay} onError={() => setSrc("")} />
     );
   return (
     <div className="player-wrap">
@@ -40,6 +40,7 @@ export default function ArchivePlayer({ film, onExit, ...player }) {
           <div className="spinner" />
         </div>
       )}
+      {overlay}
       <button
         className="vp-btn vp-exit"
         onClick={onExit}

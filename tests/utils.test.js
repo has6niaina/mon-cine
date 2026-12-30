@@ -164,6 +164,43 @@ describe("backup", () => {
   });
 });
 
+describe("free films", () => {
+  it("builds Commons addresses, lightest copy first", async () => {
+    const { FREE_FILMS } = await import("../src/data/freeFilms");
+    const { filmSources } = await import("../src/utils/freeFilms");
+    const by = (t) => FREE_FILMS.find((f) => f.title === t);
+    const [small, full] = filmSources(by("Charade"));
+    expect(small.src).toMatch(
+      /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/\w\/\w\w\/Charade_.*\.480p\.vp9\.webm$/,
+    );
+    expect(full.src).not.toContain("transcoded");
+    // The original of Sintel is an old Ogg file: only its WebM copy is offered
+    expect(filmSources(by("Sintel"))).toHaveLength(1);
+    expect(new Set(FREE_FILMS.map((f) => f.file)).size).toBe(FREE_FILMS.length);
+  });
+  it("recognises a film, and never another one with the same title", async () => {
+    const { findFreeFilm } = await import("../src/utils/freeFilms");
+    const find = (title, year, runtime) => findFreeFilm({ id: 1, titles: [title], year, runtime })?.title;
+    expect(find("La Nuit des morts-vivants", "1968")).toBe("Night of the Living Dead");
+    expect(find("Nosferatu", "2024")).toBeUndefined();
+    expect(find("Thor: Ragnarok", "2017")).toBeUndefined();
+    expect(find("Spring", "2019", 8)).toBe("Spring");
+    expect(find("Spring", "2019", 95)).toBeUndefined();
+    expect(find("Spring", "2019")).toBeUndefined();
+  });
+});
+
+describe("home layout", () => {
+  it("puts a new row in its usual place in a saved order", async () => {
+    const data = new Map([["moncine_homeRowOrder", JSON.stringify(["topRated", "continue", "trendingTV"])]]);
+    vi.stubGlobal("localStorage", { getItem: (k) => data.get(k) ?? null });
+    const { loadHomeLayout } = await import("../src/utils/homeLayout");
+    const { order } = loadHomeLayout();
+    expect(order.indexOf("freeFilms")).toBe(order.indexOf("continue") + 1);
+    expect(new Set(order).size).toBe(6);
+  });
+});
+
 describe("translations", () => {
   const flat = (o, p = "") =>
     Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[p + k, v]] : flat(v, p + k + ".")));

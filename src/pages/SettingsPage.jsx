@@ -605,6 +605,8 @@ function AboutSection() {
             tmdb: link("https://www.themoviedb.org"),
             jw: link("https://www.justwatch.com"),
             ia: link("https://archive.org"),
+            wc: link("https://commons.wikimedia.org"),
+            bl: link("https://studio.blender.org/films/"),
             anilist: link("https://anilist.co"),
             aniskip: link("https://aniskip.com"),
           }}

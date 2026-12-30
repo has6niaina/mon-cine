@@ -19,8 +19,9 @@ It is distributed under the same licence, GPL-3.0, without any warranty. See
   pages, library, settings, themes, keyboard and controller navigation,
   autoplay, intro skip, backup format.
 - New: video player for the user's own files with subtitles, "My videos" page,
-  "Classics" page (Internet Archive public-domain films), "where to watch"
-  (TMDB and JustWatch), French translation, new name and logo.
+  "Free films" page (Wikimedia Commons, Blender Foundation open movies and
+  Internet Archive public-domain films), "playable now" filter, "where to
+  watch" (TMDB and JustWatch), French translation, new name and logo.
 - Removed: third-party streaming sources, scrapers, video downloader, subtitle
   download services, Discord presence, installer and updater, and the parts that
   only make sense in a desktop window.

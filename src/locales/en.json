@@ -10,7 +10,7 @@
     "search": "Search (Ctrl+F)",
     "home": "Home",
     "library": "Library & History",
-    "classics": "Classics",
+    "classics": "Free films",
     "videos": "My videos",
     "remove": "Remove",
     "help": "Help & Shortcuts (?)",
@@ -318,7 +318,7 @@
       "description": "Choose which page opens when you start {{app}}.",
       "home": "🏠  Home",
       "history": "🕐  Library / History",
-      "classics": "🎞  Classics",
+      "classics": "🎞  Free films",
       "videos": "📁  My videos"
     }
   },
@@ -410,7 +410,9 @@
     "markWatched": "✓ Mark Watched",
     "notStarted": "⊘ Not Started",
     "back": "Back",
-    "markProgress": "Mark progress:"
+    "markProgress": "Mark progress:",
+    "restart": "Restart",
+    "where": "Where to watch"
   },
   "home": {
     "rows": {
@@ -418,7 +420,8 @@
       "recommended": "Recommended for You",
       "trendingMovies": "Trending Movies",
       "trendingTV": "Trending Series",
-      "topRated": "Top Rated"
+      "topRated": "Top Rated",
+      "freeFilms": "Free, play right now"
     },
     "offline": {
       "title": "No internet connection",
@@ -427,7 +430,8 @@
     },
     "heroType": "Trending · Movie",
     "watchNow": "Watch Now",
-    "moreInfo": "More Info"
+    "moreInfo": "More Info",
+    "seeAll": "See all"
   },
   "mediaCard": {
     "noImage": "No Image",
@@ -437,7 +441,11 @@
     "badgeTV": "TV",
     "badgeHD": "HD",
     "markWatched": "✓ Mark as Watched",
-    "markUnwatched": "↩ Mark as Unwatched"
+    "markUnwatched": "↩ Mark as Unwatched",
+    "plays": {
+      "free": "FREE",
+      "own": "MY VIDEO"
+    }
   },
   "trending": {
     "ageRestricted": "Age-restricted",
@@ -559,12 +567,12 @@
     "changes": "changes made in this version",
     "licence": "Free software under the <gpl>GNU GPL version 3</gpl>, with no warranty: you may use, change and share it under the same licence.",
     "source": "<src>Source code of this version</src>",
-    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Public-domain films: <ia>Internet Archive</ia>. Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>."
+    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Free films: <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> and <bl>Blender Foundation</bl> (CC BY). Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>."
   },
   "classics": {
-    "title": "CLASSICS",
-    "subtitle": "Free public-domain films from the Internet Archive.",
-    "search": "Search classic films…",
+    "title": "FREE FILMS",
+    "subtitle": "Full films, free and legal, that play right in the page.",
+    "search": "Search free films…",
     "count_one": "{{formatted}} film",
     "count_other": "{{formatted}} films",
     "more": "Show more",
@@ -581,6 +589,13 @@
       "scifi": "Science fiction",
       "western": "Western",
       "animation": "Animation"
+    },
+    "picks": "Our selection",
+    "archive": "Even more on the Internet Archive",
+    "picksNotice": "Films hosted by Wikimedia Commons: public domain in the United States, or open movies by the Blender Foundation under the Creative Commons BY licence. Check the rules of your country before you share or reuse one.",
+    "licence": {
+      "publicDomain": "Public domain",
+      "blender": "© Blender Foundation, CC BY"
     }
   },
   "player": {
@@ -605,7 +620,11 @@
     "skipIntro": "Skip intro",
     "skipOutro": "Skip credits",
     "introMarker": "Intro",
-    "outroMarker": "Credits"
+    "outroMarker": "Credits",
+    "changeSource": "Change source",
+    "sourcePage": "Film page and licence",
+    "cannotLoad": "This film didn't load.",
+    "cannotLoadHint": "Check your connection, then start it again. You can also pick another source in the top left corner."
   },
   "videos": {
     "title": "MY VIDEOS",
@@ -654,10 +673,17 @@
       "session": "Add this file again: the browser forgets it when the page closes.",
       "notVideo": "This is not a video file.",
       "noVideoFound": "No video file found."
-    }
+    },
+    "setPosition": "Change the position",
+    "notStarted": "Not started",
+    "setTo": "Set",
+    "reset": "Clear",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds"
   },
   "watch": {
-    "title": "How to watch",
+    "title": "Where to watch",
     "own": {
       "title": "Your video file",
       "text": "Play a file you already have on this computer. It isn't sent anywhere.",
@@ -675,15 +701,21 @@
         "rent": "Rent",
         "buy": "Buy"
       },
-      "none": "No service listed in this country for now.",
+      "none": "No service is listed for {{country}}. The list comes from JustWatch and may be incomplete for this country: the title may still be available there. You can also check another country.",
       "error": "Could not load the list of services.",
       "open": "See the offers",
       "credit": "Data provided by JustWatch through TMDB."
     },
-    "archive": {
-      "title": "Public domain: free",
-      "text": "This film can be watched here, from the Internet Archive.",
-      "source": "See on archive.org"
+    "notIncluded": "{{app}} doesn't include this film: you can open your own file, or see the legal services that offer it.",
+    "notIncludedEpisode": "{{app}} doesn't include this episode: you can open your own file, or see the legal services that offer it.",
+    "included": "You can watch this title here, right now.",
+    "here": {
+      "title": "In {{app}}"
     }
+  },
+  "playable": {
+    "only": "Playable now",
+    "hint": "Only free films and your own videos",
+    "none": "Nothing in this list can play right now."
   }
 }

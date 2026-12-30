@@ -12,10 +12,13 @@ Modifiée par Hasina, le 30 décembre 2026. Les changements sont résumés dans 
 - Tendances, recherche, recommandations, fiches des films et des séries, saisons et épisodes, distribution, sagas
 - Bandes-annonces officielles (YouTube, mode confidentialité renforcée)
 - **Où regarder** : les services légaux qui proposent le titre dans ton pays (données JustWatch, via TMDB)
-- **Classiques** : des films du domaine public venant d'Internet Archive, avec le lecteur intégré
+- **Films gratuits** : 34 films complets et légaux qui démarrent en un clic, puis la recherche dans les films du domaine public d'Internet Archive
+- Bouton **Regarder** quand le film peut se lire dans l'application, **Où regarder** dans les autres cas
+- Filtre **Lisibles maintenant** dans la recherche et la bibliothèque
 - **Mes vidéos** : lecture de tes propres fichiers, avec sous-titres `.srt` et `.vtt`. Rien n'est envoyé sur internet
 - Liste, historique, reprise de lecture, titres vus, épisode suivant, génériques d'anime (AniSkip)
 - Limite d'âge, thèmes, couleurs, taille du texte, français et anglais
+- Lecteur : reprise, changement de source, fenêtre flottante, vitesse, plein écran gardé d'un épisode à l'autre
 - Clavier et manette, ordinateur et téléphone
 - Sauvegarde et restauration. Une sauvegarde de l'application de bureau Streambert s'importe aussi
 
@@ -41,7 +44,25 @@ Les fiches viennent de [TMDB](https://www.themoviedb.org), avec un jeton gratuit
 3. Copie le **jeton d'accès en lecture à l'API** (le long texte qui commence par `eyJ`).
 4. Colle-le dans l'application au premier lancement.
 
-Le jeton est gardé dans ton navigateur. Ne l'écris jamais dans le code. Les pages Classiques et Mes vidéos marchent sans jeton.
+Le jeton est gardé dans ton navigateur. Ne l'écris jamais dans le code. Les pages Films gratuits et Mes vidéos marchent sans jeton.
+
+## D'où viennent les films gratuits
+
+| Source | Ce qui est pris | Pourquoi c'est permis |
+|---|---|---|
+| [Wikimedia Commons](https://commons.wikimedia.org) | 24 films du domaine public | Commons n'accepte que des œuvres libres ou du domaine public, et permet d'afficher ses fichiers sur d'autres sites |
+| [Fondation Blender](https://studio.blender.org/films/), sur Commons | 10 films ouverts | Licence Creative Commons BY, © Blender Foundation |
+| [Internet Archive](https://archive.org) | Recherche dans les films de 1963 et avant, déclarés du domaine public | Licence déclarée par la personne qui a mis le film en ligne |
+
+La liste est dans [`src/data/freeFilms.js`](src/data/freeFilms.js). Le domaine public dépend du pays : vérifie les règles du tien avant de partager ou de réutiliser un film.
+
+## Mettre à jour
+
+```bash
+git pull
+npm install
+npm run dev
+```
 
 ## Mettre en ligne
 
@@ -77,4 +98,4 @@ Logiciel libre sous [GNU GPL version 3](LICENSE), sans garantie, comme l'origina
 
 Polices [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) et [DM Sans](https://fonts.google.com/specimen/DM+Sans), sous licence SIL Open Font.
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by [JustWatch](https://www.justwatch.com). Public-domain films by the [Internet Archive](https://archive.org), declared public domain by the person who uploaded them. Anime data by [AniList](https://anilist.co) and [AniSkip](https://aniskip.com).
+This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by [JustWatch](https://www.justwatch.com). Free films hosted by [Wikimedia Commons](https://commons.wikimedia.org), including open movies © [Blender Foundation](https://studio.blender.org/films/) under a Creative Commons BY licence, and by the [Internet Archive](https://archive.org), declared public domain by the person who uploaded them. Anime data by [AniList](https://anilist.co) and [AniSkip](https://aniskip.com).

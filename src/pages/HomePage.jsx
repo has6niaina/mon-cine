@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
 import TrendingCarousel from "../components/TrendingCarousel";
-import { PlayIcon, StarIcon } from "../components/Icons";
+import { ChevronRightIcon, ExternalLinkIcon, PlayIcon, StarIcon } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
-import { storage } from "../utils/storage";
 import { loadHomeLayout, loadHomeViewMode } from "../utils/homeLayout";
+import { useFreeFilms } from "../utils/freeFilms";
+import { usePlayableKind } from "../utils/playable";
 
 /**
  * Extract up to `count` unique, recently watched items from the user's
@@ -47,6 +48,7 @@ export default function HomePage({
   onMarkUnwatched,
   history,
   apiKey,
+  onNavigate,
 }) {
   const { t } = useTranslation();
   const hero = trending[0];
@@ -60,6 +62,13 @@ export default function HomePage({
 
   const [viewMode] = useState(() => loadHomeViewMode());
 
+  const free = useFreeFilms();
+  const freeItems = useMemo(
+    () => free.filter((f) => f.item?.poster_path).slice(0, 15).map((f) => f.item),
+    [free],
+  );
+  const heroPlays = usePlayableKind()({ ...hero, media_type: "movie" });
+
   // All items for batch ratings fetch
   const allItems = useMemo(
     () => [
@@ -68,8 +77,9 @@ export default function HomePage({
       ...trendingTV.map((i) => ({ ...i, media_type: "tv" })),
       ...recommendedItems,
       ...topRatedItems,
+      ...freeItems,
     ],
-    [inProgress, trending, trendingTV, recommendedItems, topRatedItems],
+    [inProgress, trending, trendingTV, recommendedItems, topRatedItems, freeItems],
   );
 
   const { ratingsMap, ageLimitSetting } = useRatings(allItems);
@@ -269,9 +279,10 @@ export default function HomePage({
             <div className="hero-actions">
               <button
                 className="btn btn-primary"
-                onClick={() => onSelect(hero)}
+                onClick={() => onSelect(hero, { watch: true })}
               >
-                <PlayIcon /> {t("home.watchNow")}
+                {heroPlays ? <PlayIcon /> : <ExternalLinkIcon size={16} />}{" "}
+                {t(heroPlays ? "home.watchNow" : "movie.where")}
               </button>
               <button
                 className="btn btn-secondary"
@@ -321,7 +332,7 @@ export default function HomePage({
         }
 
         // Render a section as a flat cards-grid (list view)
-        const renderList = (key, title, titleHighlight, items) => {
+        const renderList = (key, title, titleHighlight, items, action) => {
           if (!items || items.length === 0) return null;
           return (
             <div key={key} className="section">
@@ -336,6 +347,7 @@ export default function HomePage({
                 ) : (
                   title
                 )}
+                {action}
               </div>
               <div className="cards-grid">
                 {items.map((item) => {
@@ -360,6 +372,27 @@ export default function HomePage({
             </div>
           );
         };
+
+        if (id === "freeFilms") {
+          if (freeItems.length === 0) return null;
+          const all = (
+            <button className="section-more" onClick={() => onNavigate("classics")}>
+              {t("home.seeAll")} <ChevronRightIcon />
+            </button>
+          );
+          if (viewMode === "list")
+            return renderList("freeFilms", t("home.rows.freeFilms"), null, freeItems, all);
+          return (
+            <TrendingCarousel
+              key="freeFilms"
+              items={freeItems}
+              title={t("home.rows.freeFilms")}
+              action={all}
+              onSelect={onSelect}
+              ratingsMap={enrichedRatingsMap}
+            />
+          );
+        }
 
         if (id === "recommended") {
           if (filteredRecommendedItems.length === 0) return null;

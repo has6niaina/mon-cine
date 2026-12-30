@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import PositionButton from "../components/PositionButton";
 import LinkVideoModal from "../components/LinkVideoModal";
 import VideoPlayer from "../components/VideoPlayer";
 import { FilmIcon, FolderIcon, PlayIcon, SearchIcon, TrashIcon, WatchedIcon } from "../components/Icons";
@@ -346,6 +347,7 @@ export default function VideosPage({
               onMarkWatched={onMarkWatched}
               onMarkUnwatched={onMarkUnwatched}
               onSelect={onSelect}
+              saveProgress={saveProgress}
             />
           ))}
         </div>
@@ -366,6 +368,7 @@ function VideoRow({
   onMarkWatched,
   onMarkUnwatched,
   onSelect,
+  saveProgress,
 }) {
   const { t } = useTranslation();
   const key = progressKeyOf(video);
@@ -411,6 +414,7 @@ function VideoRow({
               .filter(Boolean)
               .join(" · ")}
           </div>
+          {!watched && <PositionButton video={video} progressKey={key} saveProgress={saveProgress} />}
           {!watched && pct > 0 && (
             <div className="episode-progress-bar">
               <div className="episode-progress-fill" style={{ width: `${Math.min(pct, 100)}%` }} />
