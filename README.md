@@ -57,6 +57,8 @@ The same steps are available under **Getting started** on the setup screen and i
 
 For more information, see the [TMDB getting started documentation](https://developer.themoviedb.org/docs/getting-started).
 
+For a public deployment and custom domain, see the [deployment guide](docs/deployment.md).
+
 ## Development
 
 ~~~bash
