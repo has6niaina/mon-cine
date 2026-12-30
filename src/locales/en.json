@@ -195,8 +195,8 @@
       "overlayDesc": "Choose which side of the player the next episode thumbnail and details are shown.",
       "left": "Left Side",
       "right": "Right Side",
-      "introTitle": "Anime Intro Skip",
-      "introDesc": "Uses <hl>AniSkip</hl> to detect and skip opening and ending segments. Works for anime episodes played from your own files.",
+      "introTitle": "Skip intros and endings",
+      "introDesc": "Show a skip button or jump automatically when timings are available. Anime timings come from <hl>AniSkip</hl>. You can set custom intro times from the player menu.",
       "introOff": "Off",
       "introOffDesc": "Intro skip is disabled.",
       "introAuto": "Auto Skip",
@@ -685,6 +685,25 @@
   },
   "watch": {
     "title": "Where to watch",
+    "direct": {
+      "title": "Ad-free",
+      "description": "Prefer direct playback of free or personal videos. A video may contain ads already included in the recording.",
+      "unavailable": "No suitable direct video is available for this title. Turn off Ad-free to try external players."
+    },
+    "progressSaved": "Progress saved. This player cannot seek from Mon Ciné, so automatic progress updates are paused until you reopen it.",
+    "intro": {
+      "title": "Set intro times",
+      "description": "Enter the start and end of the opening in minutes and seconds, such as 0:15 and 1:30. The skip button appears during that interval.",
+      "scope": "Apply to",
+      "episode": "This episode",
+      "season": "This season",
+      "start": "Start",
+      "end": "End",
+      "save": "Save times",
+      "clear": "Remove custom times",
+      "invalid": "Enter valid times with the end after the start.",
+      "support": "Skipping works in the built-in player and with Vidlove when it reports playback time. Other external players may not support it."
+    },
     "own": {
       "title": "Your video file",
       "text": "Play a file you already have on this computer. It isn't sent anywhere.",

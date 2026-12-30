@@ -1728,7 +1728,7 @@ function StartPageSection() {
 function UiLanguageSection() {
   const { t, i18n } = useTranslation();
   const [pref, setPref] = useState(
-    () => storage.get(STORAGE_KEYS.UI_LANG) || "system",
+    () => storage.get(STORAGE_KEYS.UI_LANG) || "en",
   );
 
   const handleChange = (value) => {
@@ -2756,7 +2756,7 @@ export default function SettingsPage({
     () => storage.get(STORAGE_KEYS.WATCHED_THRESHOLD) ?? 20,
   );
   const [introSkipMode, setIntroSkipMode] = useState(
-    () => storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "off",
+    () => storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual",
   );
   const [autoplayNextEnabled, setAutoplayNextEnabled] = useState(
     () => storage.get(STORAGE_KEYS.AUTOPLAY_NEXT_ENABLED) ?? true,

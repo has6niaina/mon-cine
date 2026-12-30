@@ -4,6 +4,7 @@ import { BTN, useGamepadLoop } from "../utils/gamepad";
 import { setPlayerGamepadActive } from "../utils/gamepadPlayerState";
 import { formatTime, storage, STORAGE_KEYS } from "../utils/storage";
 import { loadSubtitle } from "../utils/subtitles";
+import { activeSkipSegment } from "../utils/skipSegments";
 import {
   CloseIcon,
   FullscreenIcon,
@@ -36,6 +37,8 @@ export default function VideoPlayer({
   onError,
   skipTimings, // { intro?, outro? } from AniSkip
   skipMode = "off",
+  seekRequest,
+  onSeekHandled,
   online, // the video comes from a site, not from a file of the user
   fromStart, // ignore the saved position
   overlay, // buttons in the top left corner
@@ -46,6 +49,7 @@ export default function VideoPlayer({
   const videoRef = useRef(null);
   const subInputRef = useRef(null);
   const markedRef = useRef(false);
+  const manualCompleteRef = useRef(false);
   const hideTimer = useRef(null);
 
   const [paused, setPaused] = useState(true);
@@ -74,6 +78,11 @@ export default function VideoPlayer({
   const save = useCallback(() => {
     const v = videoRef.current;
     if (!v || !Number.isFinite(v.duration) || !v.duration || !v.currentTime) return;
+    if (manualCompleteRef.current) {
+      cb.current.saveProgress?.(progressKey, 100);
+      storage.set("dlTime_" + progressKey, Math.floor(v.duration));
+      return;
+    }
     const pct = Math.floor((v.currentTime / v.duration) * 100);
     cb.current.saveProgress?.(progressKey, Math.min(100, pct));
     storage.set("dlTime_" + progressKey, Math.floor(v.currentTime));
@@ -110,6 +119,18 @@ export default function VideoPlayer({
     if (start > 5 && start < v.duration * 0.95) v.currentTime = start;
   };
 
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!seekRequest || !v || !Number.isFinite(duration) || duration <= 0) return;
+    manualCompleteRef.current = seekRequest.percent === 100;
+    markedRef.current = manualCompleteRef.current;
+    if (manualCompleteRef.current) {
+      v.pause();
+    }
+    v.currentTime = Math.max(0, Math.min(duration - 0.1, duration * seekRequest.percent / 100));
+    onSeekHandled?.();
+  }, [seekRequest, duration, onSeekHandled]);
+
   const handleTime = () => {
     const v = videoRef.current;
     if (!v) return;
@@ -122,11 +143,7 @@ export default function VideoPlayer({
       cb.current.onMarkWatched?.(progressKey);
     }
 
-    if (skipMode === "off" || !skipTimings) return;
-    const part = ["intro", "outro"].find((k) => {
-      const s = skipTimings[k];
-      return s && now >= s.startTime && now < Math.min(s.endTime, v.duration) - 1;
-    });
+    const part = skipMode === "off" ? null : activeSkipSegment(skipTimings, now, v.duration);
     if (part && skipMode === "auto" && !v.paused) {
       v.currentTime = Math.min(skipTimings[part].endTime, v.duration - 0.5);
     } else setSkipPrompt(part || null);
@@ -360,6 +377,7 @@ export default function VideoPlayer({
         onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
         onTimeUpdate={handleTime}
         onPlay={() => {
+          manualCompleteRef.current = false;
           setPaused(false);
           showControls();
         }}

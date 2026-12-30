@@ -1,102 +1,94 @@
 # Mon Ciné
 
-Application web pour trouver des films et des séries, suivre ce que tu regardes et lire tes propres vidéos, dans le navigateur.
+A web app for discovering films and series, keeping a watchlist, and playing
+available videos. Mon Ciné is a web adaptation of
+[Streambert](https://github.com/truelockmc/streambert) 2.7.0 by
+[truelockmc](https://github.com/truelockmc). See [NOTICE.md](NOTICE.md) for
+credits and modification details.
 
-**Version web modifiée de [Streambert](https://github.com/truelockmc/streambert) 2.7.0, de [truelockmc](https://github.com/truelockmc).**
-Modifiée par Hasina, le 30 décembre 2026. Les changements sont résumés dans [NOTICE.md](NOTICE.md).
+## Features
 
-« Mon Ciné » est un nom provisoire : il se change à un seul endroit, dans [`src/config.js`](src/config.js).
+- Browse trends, search for titles, explore recommendations, cast, collections,
+  seasons, and episodes.
+- Watch official trailers and see legal viewing options from JustWatch via TMDB.
+- Play curated free films from Wikimedia Commons and Blender Foundation, or
+  explore public-domain results from the Internet Archive. Rights can vary by
+  country and edition.
+- Open available external players directly and switch sources from the player
+  menu. Availability and playback controls depend on the provider. See the
+  [external player guide](docs/external-players.md).
+- Play personal videos with subtitles. Files selected in My Videos stay on
+  your device.
+- Use **Ad-free** to prefer direct playback of curated free videos and personal
+  files. A file may already contain ads. If no direct source is available,
+  turn the option off to choose an external player.
+- Set intro times from the player menu. For series, times can be applied to an
+  episode or a season. Available anime timings come from AniSkip. The skip
+  button and automatic mode work in the built-in player and in Vidlove when it
+  reports playback time.
+- Save progress, resume playback, mark titles as watched, and use the 25%,
+  50%, 75%, and 100% progress buttons. External players vary in their ability
+  to seek. When seeking is unavailable, a manual mark is saved and automatic
+  updates pause until the player is reopened.
+- Use themes, keyboard and controller navigation, age limits, and English or
+  French. Back up and restore your browser data.
 
-## Ce que fait l'application
+The app is static. Preferences and watch data are stored in your browser.
 
-- Tendances, recherche, recommandations, fiches des films et des séries, saisons et épisodes, distribution, sagas
-- Bandes-annonces officielles (YouTube, mode confidentialité renforcée)
-- **Lecteurs externes** : choix et configuration dans le [guide des lecteurs](docs/lecteurs-externes.md).
-- **Où regarder** : les services légaux qui proposent le titre dans ton pays (données JustWatch, via TMDB)
-- **Films gratuits** : 34 films complets et légaux qui démarrent en un clic, puis la recherche dans les films du domaine public d'Internet Archive
-- Bouton **Regarder** quand le film peut se lire dans l'application, **Où regarder** dans les autres cas
-- Filtre **Lisibles maintenant** dans la recherche et la bibliothèque
-- **Mes vidéos** : lecture de tes propres fichiers, avec sous-titres `.srt` et `.vtt`. Rien n'est envoyé sur internet
-- Liste, historique, reprise de lecture, titres vus, épisode suivant, génériques d'anime (AniSkip)
-- Limite d'âge, thèmes, couleurs, taille du texte, français et anglais
-- Lecteur : reprise, changement de source, fenêtre flottante, vitesse, plein écran gardé d'un épisode à l'autre
-- Clavier et manette, ordinateur et téléphone
-- Sauvegarde et restauration. Une sauvegarde de l'application de bureau Streambert s'importe aussi
+## Getting started
 
-L'application n'a pas de serveur : tes données restent dans ton navigateur.
+Install [Node.js](https://nodejs.org) 20.19 or newer, then run
 
-## Démarrer
-
-Il faut [Node.js](https://nodejs.org) 20.19 ou plus récent.
-
-```bash
+~~~bash
 npm install
 npm run dev
-```
+~~~
 
-Ouvre ensuite l'adresse affichée (en général `http://localhost:5173`).
+Open the address printed in the terminal, usually http://localhost:5173.
 
-### Le jeton TMDB
+### TMDB access token
 
-Les fiches viennent de [TMDB](https://www.themoviedb.org), avec un jeton gratuit :
+1. Create an account at [TMDB](https://www.themoviedb.org/signup).
+2. Open [Settings → API](https://www.themoviedb.org/settings/api) and request
+   an API key for personal use.
+3. Copy the **API Read Access Token**, the long value beginning with eyJ.
+4. Paste it into Mon Ciné when prompted.
 
-1. Crée un compte sur [themoviedb.org](https://www.themoviedb.org/signup).
-2. Ouvre [Paramètres → API](https://www.themoviedb.org/settings/api) et demande une clé pour un usage personnel.
-3. Copie le **jeton d'accès en lecture à l'API** (le long texte qui commence par `eyJ`).
-4. Colle-le dans l'application au premier lancement.
+The token is stored in your browser. Do not commit it to the repository.
+Free Films and My Videos can be opened without a token.
 
-Le jeton est gardé dans ton navigateur. Ne l'écris jamais dans le code. Les pages Films gratuits et Mes vidéos marchent sans jeton.
+## Updating a local copy
 
-## D'où viennent les films gratuits
-
-| Source | Ce qui est pris | Pourquoi c'est permis |
-|---|---|---|
-| [Wikimedia Commons](https://commons.wikimedia.org) | 24 films du domaine public | Commons n'accepte que des œuvres libres ou du domaine public, et permet d'afficher ses fichiers sur d'autres sites |
-| [Fondation Blender](https://studio.blender.org/films/), sur Commons | 10 films ouverts | Licence Creative Commons BY, © Blender Foundation |
-| [Internet Archive](https://archive.org) | Recherche dans les films de 1963 et avant, déclarés du domaine public | Licence déclarée par la personne qui a mis le film en ligne |
-
-La liste est dans [`src/data/freeFilms.js`](src/data/freeFilms.js). Le domaine public dépend du pays : vérifie les règles du tien avant de partager ou de réutiliser un film.
-
-## Mettre à jour
-
-```bash
+~~~bash
 git pull
 npm install
 npm run dev
-```
+~~~
 
-## Mettre en ligne
+If you have local changes, save them before pulling.
 
-```bash
-npm run build
-```
+## Testing and publishing
 
-Le dossier `dist/` contient un site statique qui marche à n'importe quelle adresse, GitHub Pages compris. Si d'autres personnes l'utilisent, la licence demande qu'elles puissent obtenir le code source : mets l'adresse de ton dépôt dans `SOURCE_URL`, dans `src/config.js`, et rends le dépôt accessible.
-
-## Navigateurs
-
-| | Chrome, Edge (ordinateur) | Firefox, Safari, téléphones |
-|---|---|---|
-| Lire ses fichiers | oui | oui |
-| Garder la liste des fichiers | oui | non, à rajouter à chaque visite |
-| Ajouter un dossier entier | oui | non |
-| Sauvegarde automatique dans un dossier | oui | un clic pour enregistrer le fichier |
-
-Les fichiers MP4 (H.264) et WebM marchent le mieux. Les MKV, AVI et certains H.265 dépendent du navigateur.
-
-## Tests
-
-```bash
+~~~bash
 npm test
-```
+npm run build
+~~~
 
-## Licence et crédits
+The production site is generated in dist/. Publish that directory using your
+static hosting service. The build uses relative asset paths and can also be
+hosted under a GitHub Pages project path.
 
-Logiciel libre sous [GNU GPL version 3](LICENSE), sans garantie, comme l'original.
+## Credits
 
-- © truelockmc — Streambert, le projet d'origine
-- © 2026 Hasina — modifications de cette version
+Curated free films are listed in src/data/freeFilms.js. Open movies by
+[Blender Foundation](https://studio.blender.org/films/) are available under
+Creative Commons BY. Check each source page for its terms and applicable
+rights before sharing a film.
 
-Polices [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) et [DM Sans](https://fonts.google.com/specimen/DM+Sans), sous licence SIL Open Font.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Viewing availability is provided by [JustWatch](https://www.justwatch.com).
+Anime data comes from [AniList](https://anilist.co) and
+[AniSkip](https://aniskip.com). Fonts are Bebas Neue and DM Sans under the
+SIL Open Font License.
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by [JustWatch](https://www.justwatch.com). Free films hosted by [Wikimedia Commons](https://commons.wikimedia.org), including open movies © [Blender Foundation](https://studio.blender.org/films/) under a Creative Commons BY licence, and by the [Internet Archive](https://archive.org), declared public domain by the person who uploaded them. Anime data by [AniList](https://anilist.co) and [AniSkip](https://aniskip.com).
+The project is distributed under [GPL-3.0](LICENSE).

@@ -12,7 +12,8 @@ It is distributed under the same licence, GPL-3.0, without any warranty. See
 
 ## What changed
 
-- Added a configurable external player selector and a featured-film navigator.
+- Added configurable external players, an in-player source selector, direct playback preferences, and a featured-film navigator.
+- Added custom intro timings and manual progress controls for films and episodes.
 
 - Runs in a web browser instead of Electron. Data is kept in the browser
   (localStorage, IndexedDB), pages have their own address, and the layout
@@ -24,6 +25,6 @@ It is distributed under the same licence, GPL-3.0, without any warranty. See
   "Free films" page (Wikimedia Commons, Blender Foundation open movies and
   Internet Archive public-domain films), "playable now" filter, "where to
   watch" (TMDB and JustWatch), French translation, new name and logo.
-- Removed: third-party streaming sources, scrapers, video downloader, subtitle
+- Removed: the original streaming sources, scrapers, video downloader, subtitle
   download services, Discord presence, installer and updater, and the parts that
   only make sense in a desktop window.

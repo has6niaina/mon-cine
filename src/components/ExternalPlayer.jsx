@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { tmdbFetch } from "../utils/api";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 import { getSourceMenuPosition } from "../utils/playerMenu";
+import { activeSkipSegment } from "../utils/skipSegments";
 import ExternalSourceOptions from "./ExternalSourceOptions";
 import { CloseIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
 import {
@@ -17,7 +18,8 @@ import {
 /** Opens the player immediately, with source selection over the video. */
 export default function ExternalPlayer({
   media, apiKey, progressKey, saveProgress, onMarkWatched, onStart, onClose,
-  initialPlayer, localSources = [], onSelectLocal, onWhere, autoStart = true,
+  initialPlayer, localSources = [], onSelectLocal, onWhere, preferenceControl,
+  onConfigureIntro, skipTimings, skipMode = "off", seekRequest, onSeekHandled, autoStart = true,
 }) {
   const { t } = useTranslation();
   const [candidates] = useState(() => getAutomaticPlayerIds(media, initialPlayer || storage.get(STORAGE_KEYS.EXTERNAL_PLAYER)));
@@ -32,6 +34,11 @@ export default function ExternalPlayer({
   const [attempt, setAttempt] = useState(0);
   const [src, setSrc] = useState(null);
   const [error, setError] = useState(false);
+  const [skipPrompt, setSkipPrompt] = useState(null);
+  const skipSentRef = useRef(null);
+  const pendingSeekRef = useRef(null);
+  const holdProgressRef = useRef(false);
+  const [progressNotice, setProgressNotice] = useState(false);
   const menuRef = useRef(null);
   const toggleRef = useRef(null);
   const frameRef = useRef(null);
@@ -41,7 +48,7 @@ export default function ExternalPlayer({
   const attemptedRef = useRef(new Set());
   const advanceRef = useRef(null);
   const callbacks = useRef(null);
-  callbacks.current = { saveProgress, onMarkWatched, onStart };
+  callbacks.current = { saveProgress, onMarkWatched, onStart, onSeekHandled, seekRequest };
   const player = getExternalPlayer(selected);
 
   advanceRef.current = () => {
@@ -87,6 +94,11 @@ export default function ExternalPlayer({
     startedRef.current = false;
     resumedRef.current = false;
     markedRef.current = false;
+    setSkipPrompt(null);
+    skipSentRef.current = null;
+    pendingSeekRef.current = null;
+    holdProgressRef.current = false;
+    setProgressNotice(false);
     if (!open) return;
     attemptedRef.current.add(selected);
     let cancelled = false;
@@ -118,6 +130,13 @@ export default function ExternalPlayer({
     resolve();
     return () => { cancelled = true; };
   }, [open, selected, type, id, season, episode, apiKey, autoStart, attempt]);
+
+  useEffect(() => {
+    if (!seekRequest || player?.events === "vidlove") return;
+    holdProgressRef.current = true;
+    setProgressNotice(true);
+    onSeekHandled?.();
+  }, [seekRequest, player?.events, onSeekHandled]);
 
   useEffect(() => {
     if (!src || !player?.events) return;
@@ -172,7 +191,33 @@ export default function ExternalPlayer({
         ended = message.type === "vidrift:ended";
       } else return;
       if (playing) start();
+      if (player.events === "vidlove" && Number.isFinite(time) && Number.isFinite(duration) && duration > 0) {
+        const request = callbacks.current.seekRequest;
+        if (request) {
+          const target = Math.min(duration - 0.1, duration * request.percent / 100);
+          pendingSeekRef.current = target;
+          holdProgressRef.current = request.percent === 100;
+          frameRef.current?.contentWindow?.postMessage({ type: "SET_TIME", time: target }, origin);
+          callbacks.current.onSeekHandled?.();
+          return;
+        }
+        if (pendingSeekRef.current != null) {
+          if (Math.abs(time - pendingSeekRef.current) > 3) return;
+          pendingSeekRef.current = null;
+        }
+        const part = skipMode === "off" ? null : activeSkipSegment(skipTimings, time, duration);
+        if (part && skipMode === "auto" && playing && skipSentRef.current !== part) {
+          skipSentRef.current = part;
+          frameRef.current?.contentWindow?.postMessage(
+            { type: "SET_TIME", time: Math.min(skipTimings[part].endTime, duration - 0.5) }, origin
+          );
+        }
+        if (!part) skipSentRef.current = null;
+        setSkipPrompt(skipMode === "manual" ? part : null);
+      }
       if (Number.isFinite(time) && time >= 0 && Number.isFinite(duration) && duration > 0) {
+        storage.set("duration_" + progressKey, Math.floor(duration));
+        if (holdProgressRef.current) return;
         callbacks.current.saveProgress?.(progressKey, Math.min(100, Math.floor(time / duration * 100)));
         storage.set("dlTime_" + progressKey, Math.floor(time));
         const threshold = storage.get(STORAGE_KEYS.WATCHED_THRESHOLD) ?? 20;
@@ -189,7 +234,7 @@ export default function ExternalPlayer({
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [src, player?.events, progressKey, type, id, season, episode, autoStart]);
+  }, [src, player?.events, progressKey, type, id, season, episode, autoStart, skipTimings, skipMode]);
 
   // A stalled tracked player can be skipped if it never reports playback.
   // Untracked embeds cannot reliably report whether the video is playing.
@@ -244,6 +289,7 @@ export default function ExternalPlayer({
         >
           <SourceIcon /> {player?.name || t("watch.external.title")}
         </button>
+        {preferenceControl}
         {menuOpen && (
           <div className="source-dropdown source-dropdown--fixed" style={menuPosition} role="menu">
             {localSources.map((source) => (
@@ -288,6 +334,14 @@ export default function ExternalPlayer({
                 </button>
               </>
             )}
+            {onConfigureIntro && (
+              <button type="button" className="source-dropdown__item" role="menuitem" onClick={() => {
+                setMenuOpen(false);
+                onConfigureIntro();
+              }}>
+                {t("watch.intro.title")}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -306,6 +360,17 @@ export default function ExternalPlayer({
         />
       )}
       {!src && !error && <div className="vp-center" role="status"><div className="spinner" /></div>}
+      {skipPrompt && src && skipTimings?.[skipPrompt] && (
+        <button className="vp-skip" onClick={() => {
+          frameRef.current?.contentWindow?.postMessage(
+            { type: "SET_TIME", time: skipTimings[skipPrompt].endTime }, new URL(src).origin
+          );
+          setSkipPrompt(null);
+        }}>
+          {t(skipPrompt === "intro" ? "player.skipIntro" : "player.skipOutro")}
+        </button>
+      )}
+      {progressNotice && <p className="external-progress-notice" role="status">{t("watch.progressSaved")}</p>}
       {error && (
         <div className="vp-center external-player-message" role="alert">
           <p>{t("watch.external.error")}</p>

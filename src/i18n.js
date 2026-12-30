@@ -16,8 +16,9 @@ const SUPPORTED = UI_LANGUAGES.map((l) => l.value);
 
 /** Resolve the stored preference ("system" or a language code) to a supported code. */
 export function resolveLanguage(pref) {
+  if (!pref) return "en";
   const wanted =
-    !pref || pref === "system"
+    pref === "system"
       ? (navigator.language || "en").split("-")[0].toLowerCase()
       : pref;
   return SUPPORTED.includes(wanted) ? wanted : "en";

@@ -23,6 +23,8 @@ export default function SourcePlayer({
   onUnplayable, // nothing could be opened: (error code)
   onWhere, // "where to watch" for this title
   onSelectExternal,
+  onConfigureIntro,
+  preferenceControl,
   children,
   ...player
 }) {
@@ -119,6 +121,7 @@ export default function SourcePlayer({
         <SourceIcon />
         {labelOf(source, t)}
       </button>
+      {preferenceControl}
       {menu && (
         <div
           className="source-dropdown source-dropdown--fixed"
@@ -145,7 +148,12 @@ export default function SourcePlayer({
               <ExternalSourceOptions media={media} onSelect={onSelectExternal} />
             </>
           )}
-          {(onWhere || source.page) && <div className="source-dropdown__sep" />}
+          {(onWhere || source.page || onConfigureIntro) && <div className="source-dropdown__sep" />}
+          {onConfigureIntro && (
+            <button className="source-dropdown__item" role="menuitem" onClick={onConfigureIntro}>
+              {t("watch.intro.title")}
+            </button>
+          )}
           {onWhere && (
             <button className="source-dropdown__item" role="menuitem" onClick={onWhere}>
               <ExternalLinkIcon /> {t("watch.where.title")}
@@ -171,6 +179,7 @@ export default function SourcePlayer({
   if (!src)
     return (
       <div className="player-wrap">
+        {overlay}
         <div className="vp-center">
           <div className="spinner" />
         </div>

@@ -21,6 +21,8 @@ export const BACKUP_KEYS = [
   "uiLang",
   // Playback
   "introSkipMode",
+  "introSegments",
+  "directPlayback",
   "ageLimit",
   "ratingCountry",
   "watchCountry",
@@ -59,6 +61,7 @@ const VALID = {
   homeRowVisible: isObject,
   searchHistory: Array.isArray,
   customThemeVars: isObject,
+  introSegments: isObject,
   episodeReleaseCache: isObject,
   startPage: (v) => ["home", "history", "classics", "videos"].includes(v),
 };

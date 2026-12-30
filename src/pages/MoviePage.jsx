@@ -33,6 +33,7 @@ import {
 import CastModal from "../components/CastModal";
 import { useCredits } from "../utils/useCredits";
 import { useSources } from "../utils/playable";
+import { recordManualProgress } from "../utils/manualProgress";
 
 export default function MoviePage({
   item,
@@ -54,6 +55,7 @@ export default function MoviePage({
   const [details, setDetails] = useState(null);
   const [watching, setWatching] = useState(openWatch ? "play" : null); // "play" | "where"
   const [restart, setRestart] = useState(0);
+  const [seekRequest, setSeekRequest] = useState(null);
   const [trailerKey, setTrailerKey] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
   const [showCast, setShowCast] = useState(false);
@@ -207,9 +209,10 @@ export default function MoviePage({
   );
 
   const markProgress = (p) => {
-    saveProgress(progressKey, p);
-    if (d.runtime) storage.set("dlTime_" + progressKey, Math.floor((d.runtime * 60 * p) / 100));
-    if (p >= 100) onMarkWatched?.(progressKey);
+    recordManualProgress(progressKey, p, d.runtime, {
+      saveProgress, markWatched: onMarkWatched, markUnwatched: onMarkUnwatched,
+    });
+    setSeekRequest({ key: progressKey, percent: p });
     handleStart();
   };
 
@@ -421,6 +424,8 @@ export default function MoviePage({
             mode={watching}
             onMode={setWatching}
             restart={restart}
+            seekRequest={seekRequest?.key === progressKey ? seekRequest : null}
+            onSeekHandled={() => setSeekRequest(null)}
             apiKey={apiKey}
             playerSettings={playerSettings}
             progressKey={progressKey}

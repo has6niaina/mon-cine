@@ -3,32 +3,45 @@ import { useTranslation } from "react-i18next";
 import { fetchWatchProviders, fetchWatchRegions, imgUrl } from "../utils/api";
 import { getWatchCountry, storage, STORAGE_KEYS } from "../utils/storage";
 import { licenceKey } from "../utils/freeFilms";
+import { getPlaybackSources } from "../utils/directPlayback";
+import { seasonIntroKey } from "../utils/skipSegments";
 import SourcePlayer from "./SourcePlayer";
 import ExternalPlayer from "./ExternalPlayer";
+import DirectPlaybackOption from "./DirectPlaybackOption";
+import IntroEditor from "./IntroEditor";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 
 /** Plays a title immediately and keeps source selection over the player. */
 export default function WatchPanel({
   media, sources, checking, apiKey, playerSettings, progressKey, saveProgress,
   onMarkWatched, onStart, onEnded, onClose, mode = "play", onMode,
-  restart = 0, skipTimings, skipMode, children,
+  restart = 0, skipTimings, skipMode, seekRequest, onSeekHandled, children,
 }) {
   const { t } = useTranslation();
   const [error, setError] = useState(null);
   const [providersOpen, setProvidersOpen] = useState(false);
   const [externalChoice, setExternalChoice] = useState(null);
   const [localChoice, setLocalChoice] = useState(null);
+  const [directOnly, setDirectOnly] = useState(() => storage.get(STORAGE_KEYS.DIRECT_PLAYBACK) === true);
+  const [introEditorOpen, setIntroEditorOpen] = useState(false);
+  const [segments, setSegments] = useState(() => storage.get(STORAGE_KEYS.INTRO_SEGMENTS) || {});
+  const [skipOverride, setSkipOverride] = useState(null);
+  const effectiveSkipMode = skipOverride || skipMode || storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual";
+  const customIntro = segments[progressKey] || segments[seasonIntroKey(media)];
+  const timings = customIntro ? { ...skipTimings, intro: customIntro } : skipTimings;
   const wrapRef = useRef(null);
-  const playing = mode === "play" && !error && sources.length > 0;
+  const availableSources = getPlaybackSources(sources, directOnly);
+  const playing = (mode === "play" || directOnly) && !error && availableSources.length > 0;
   const checkingSources = mode === "play" && !playing && !error && checking;
-  const own = sources.find((s) => s.kind === "own");
-  const free = sources.find((s) => s.kind === "url");
+  const own = availableSources.find((s) => s.kind === "own");
+  const free = availableSources.find((s) => s.kind === "url");
   const selectedExternal = externalChoice?.key === progressKey ? externalChoice.id : null;
   const selectedLocal = localChoice?.key === progressKey ? localChoice.id : null;
 
   useEffect(() => {
     setError(null);
     setProvidersOpen(false);
+    setIntroEditorOpen(false);
   }, [progressKey, mode, restart]);
 
   useEffect(() => {
@@ -39,13 +52,16 @@ export default function WatchPanel({
   }, [playing, progressKey]);
 
   useEffect(() => {
-    if (!providersOpen) return;
+    if (!providersOpen && !introEditorOpen) return;
     const close = (event) => {
-      if (event.key === "Escape") setProvidersOpen(false);
+      if (event.key === "Escape") {
+        setProvidersOpen(false);
+        setIntroEditorOpen(false);
+      }
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, [providersOpen]);
+  }, [providersOpen, introEditorOpen]);
 
   const selectExternal = (player) => {
     storage.set(STORAGE_KEYS.EXTERNAL_PLAYER, player.id);
@@ -59,6 +75,29 @@ export default function WatchPanel({
     onMode?.("play");
   };
   const showProviders = () => setProvidersOpen(true);
+  const showIntroEditor = () => setIntroEditorOpen(true);
+  const saveIntro = (key, segment, clearKey) => {
+    const next = { ...segments };
+    if (segment) next[key] = segment;
+    else delete next[key];
+    if (clearKey && clearKey !== key) delete next[clearKey];
+    setSegments(next);
+    storage.set(STORAGE_KEYS.INTRO_SEGMENTS, next);
+    if (segment && effectiveSkipMode === "off") {
+      storage.set(STORAGE_KEYS.INTRO_SKIP_MODE, "manual");
+      setSkipOverride("manual");
+    }
+    setIntroEditorOpen(false);
+  };
+  const toggleDirect = () => {
+    const next = !directOnly;
+    storage.set(STORAGE_KEYS.DIRECT_PLAYBACK, next);
+    setDirectOnly(next);
+    setError(null);
+    setLocalChoice(null);
+    onMode?.("play");
+  };
+  const preferenceControl = <DirectPlaybackOption enabled={directOnly} onToggle={toggleDirect} />;
 
   return (
     <div ref={wrapRef} className="player-stage">
@@ -72,7 +111,7 @@ export default function WatchPanel({
       {playing ? (
         <SourcePlayer
           key={[progressKey, restart, selectedLocal || "", own?.video.id || ""].join("_")}
-          sources={sources}
+          sources={availableSources}
           initialSourceId={selectedLocal}
           media={media}
           progressKey={progressKey}
@@ -83,16 +122,34 @@ export default function WatchPanel({
           onEnded={onEnded}
           onExit={onClose}
           onUnplayable={setError}
-          onSelectExternal={selectExternal}
+          onSelectExternal={directOnly ? undefined : selectExternal}
+          preferenceControl={preferenceControl}
           onWhere={showProviders}
-          skipTimings={skipTimings}
-          skipMode={skipMode}
+          onConfigureIntro={showIntroEditor}
+          skipTimings={timings}
+          skipMode={effectiveSkipMode}
+          seekRequest={seekRequest}
+          onSeekHandled={onSeekHandled}
           fromStart={restart > 0}
         >
           {children}
         </SourcePlayer>
       ) : checkingSources ? (
-        <div className="player-wrap" role="status"><div className="vp-center"><div className="spinner" /></div></div>
+        <div className="player-wrap" role="status">
+          <div className="player-overlay-group">{preferenceControl}</div>
+          <div className="vp-center"><div className="spinner" /></div>
+        </div>
+      ) : directOnly ? (
+        <div className="player-wrap">
+          <div className="player-overlay-group">{preferenceControl}</div>
+          <button type="button" className="player-overlay-btn external-player-exit" onClick={onClose} aria-label={t("common.close")}>
+            <CloseIcon />
+          </button>
+          <div className="vp-center direct-playback-empty" role="status">
+            <p>{t("watch.direct.unavailable")}</p>
+            <button type="button" className="btn btn-secondary" onClick={showProviders}>{t("watch.where.title")}</button>
+          </div>
+        </div>
       ) : (
         <ExternalPlayer
           key={[progressKey, restart, selectedExternal || ""].join("_")}
@@ -106,7 +163,13 @@ export default function WatchPanel({
           localSources={sources}
           onSelectLocal={selectLocal}
           onWhere={showProviders}
+          onConfigureIntro={showIntroEditor}
+          skipTimings={timings}
+          skipMode={effectiveSkipMode}
+          seekRequest={seekRequest}
+          onSeekHandled={onSeekHandled}
           onClose={onClose}
+          preferenceControl={preferenceControl}
         />
       )}
       {providersOpen && (
@@ -118,6 +181,10 @@ export default function WatchPanel({
             <Providers type={media.type} id={media.id} apiKey={apiKey} />
           </div>
         </div>
+      )}
+      {introEditorOpen && (
+        <IntroEditor media={media} progressKey={progressKey} segments={segments} automatic={skipTimings}
+          onSave={saveIntro} onClose={() => setIntroEditorOpen(false)} />
       )}
     </div>
   );

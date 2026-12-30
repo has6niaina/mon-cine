@@ -195,8 +195,8 @@
       "overlayDesc": "Côté du lecteur où s'affiche l'épisode suivant.",
       "left": "À gauche",
       "right": "À droite",
-      "introTitle": "Passer les génériques d'anime",
-      "introDesc": "Utilise <hl>AniSkip</hl> pour repérer et passer les génériques de début et de fin. Fonctionne pour les épisodes d'anime lus depuis tes fichiers.",
+      "introTitle": "Passer les génériques",
+      "introDesc": "Affiche un bouton ou passe automatiquement les génériques lorsque leurs horaires sont connus. Les horaires d’anime viennent d’<hl>AniSkip</hl>. Tu peux aussi définir les horaires dans le menu du lecteur.",
       "introOff": "Désactivé",
       "introOffDesc": "Les génériques ne sont pas passés.",
       "introAuto": "Automatique",
@@ -685,6 +685,25 @@
   },
   "watch": {
     "title": "Où regarder",
+    "direct": {
+      "title": "Sans publicité",
+      "description": "Privilégie la lecture directe des vidéos libres ou personnelles. Une vidéo peut contenir des publicités déjà intégrées.",
+      "unavailable": "Aucune vidéo directe adaptée n’est disponible pour ce titre. Désactive « Sans publicité » pour essayer les lecteurs externes."
+    },
+    "progressSaved": "Progression enregistrée. Ce lecteur ne permet pas de déplacer la lecture depuis Mon Ciné. Les mises à jour automatiques sont suspendues jusqu’à sa réouverture.",
+    "intro": {
+      "title": "Définir les horaires du générique",
+      "description": "Indique le début et la fin du générique en minutes et secondes, par exemple 0:15 et 1:30. Le bouton apparaît pendant cet intervalle.",
+      "scope": "Appliquer à",
+      "episode": "Cet épisode",
+      "season": "Cette saison",
+      "start": "Début",
+      "end": "Fin",
+      "save": "Enregistrer",
+      "clear": "Supprimer les horaires personnalisés",
+      "invalid": "Entre des horaires valides avec une fin après le début.",
+      "support": "Le bouton fonctionne dans le lecteur intégré et avec Vidlove lorsqu’il transmet le temps de lecture. Les autres lecteurs externes peuvent ne pas le permettre."
+    },
     "own": {
       "title": "Ton fichier vidéo",
       "text": "Lis un fichier que tu as déjà sur cet ordinateur. Il n'est envoyé nulle part.",

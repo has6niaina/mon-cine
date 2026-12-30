@@ -39,6 +39,7 @@ import { useAutoplay } from "../utils/useAutoplay";
 import { fetchAniSkipTimings } from "../utils/aniSkip";
 import { findVideo, useLocalVideos } from "../utils/localVideos";
 import { useSources } from "../utils/playable";
+import { recordManualProgress } from "../utils/manualProgress";
 
 
 // ── Partial-circle progress icon (cached per pct tier) ───────────────────────
@@ -261,6 +262,7 @@ export default function TVPage({
   const [selectedEp, setSelectedEp] = useState(null);
   const [playing, setPlaying] = useState(false); // the watch panel is open
   const [watchMode, setWatchMode] = useState("play"); // "play" | "where"
+  const [seekRequest, setSeekRequest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingSeason, setLoadingSeason] = useState(false);
   const [trailerKey, setTrailerKey] = useState(null);
@@ -274,7 +276,7 @@ export default function TVPage({
   // AniSkip
   const [skipTimings, setSkipTimings] = useState(null); // { intro?, outro? }
   const [introSkipMode] = useState(
-    () => storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "off",
+    () => storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual",
   );
   const watchedRef = useRef(watched);
   watchedRef.current = watched;
@@ -741,13 +743,10 @@ export default function TVPage({
   }, [d, selectedSeason, selectedEp, onHistory]);
 
   const markProgress = (p) => {
-    saveProgress(currentProgressKey, p);
-    if (selectedEp.runtime)
-      storage.set(
-        "dlTime_" + currentProgressKey,
-        Math.floor((selectedEp.runtime * 60 * p) / 100),
-      );
-    if (p >= 100) onMarkWatched?.(currentProgressKey);
+    recordManualProgress(currentProgressKey, p, selectedEp?.runtime, {
+      saveProgress, markWatched: onMarkWatched, markUnwatched: onMarkUnwatched,
+    });
+    setSeekRequest({ key: currentProgressKey, percent: p });
     handleStart();
   };
 
@@ -964,6 +963,8 @@ export default function TVPage({
                 apiKey={apiKey}
                 playerSettings={playerSettings}
                 progressKey={currentProgressKey}
+                seekRequest={seekRequest?.key === currentProgressKey ? seekRequest : null}
+                onSeekHandled={() => setSeekRequest(null)}
                 saveProgress={saveProgress}
                 onMarkWatched={onMarkWatched}
                 onStart={handleStart}
