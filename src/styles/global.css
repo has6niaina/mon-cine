@@ -884,6 +884,14 @@ body.no-anim *::after {
     background-position: center 20%;
 }
 
+.detail-bg img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+}
+
 .detail-bg::after {
     content: "";
     position: absolute;
@@ -2706,6 +2714,7 @@ kbd {
 }
 
 .carousel-wrapper {
+    --carousel-step: clamp(105px, 17vw, 230px);
     position: relative;
     display: flex;
     align-items: center;
@@ -2724,28 +2733,6 @@ kbd {
     justify-content: center;
 }
 
-/* Directional slide animation on auto-cycle */
-@keyframes carouselSlideInFwd {
-    from {
-        transform: translateX(calc(var(--carousel-tx, 0px) + 55px)) scale(0.9);
-        opacity: 0.3;
-    }
-    to {
-        transform: translateX(var(--carousel-tx, 0px)) scale(1);
-        opacity: 1;
-    }
-}
-@keyframes carouselSlideInBwd {
-    from {
-        transform: translateX(calc(var(--carousel-tx, 0px) - 55px)) scale(0.9);
-        opacity: 0.3;
-    }
-    to {
-        transform: translateX(var(--carousel-tx, 0px)) scale(1);
-        opacity: 1;
-    }
-}
-
 .carousel-item {
     position: absolute;
     display: flex;
@@ -2755,19 +2742,14 @@ kbd {
     transition:
         transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
         opacity 0.42s ease;
-    will-change: transform, opacity;
 }
 
-.carousel-track--dir-fwd .carousel-item--active.carousel-item--animating {
-    animation: carouselSlideInFwd 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        both;
-}
-.carousel-track--dir-bwd .carousel-item--active.carousel-item--animating {
-    animation: carouselSlideInBwd 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-        both;
+.carousel-item--wrapped {
+    transition: none;
 }
 
 .carousel-item--active {
+    will-change: transform, opacity;
     filter: drop-shadow(
         0 8px 36px color-mix(in srgb, var(--bg) 75%, transparent)
     );
@@ -4559,6 +4541,14 @@ button.search-result {
     background-position: center 28%;
     animation: featuredBackdropIn 0.4s ease both;
 }
+
+.hero-bg--featured img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+}
 @keyframes featuredBackdropIn {
     from { opacity: 0.55; }
     to { opacity: 1; }
@@ -4628,12 +4618,38 @@ button.search-result {
 @media (max-width: 700px) {
     .hero--featured { height: 460px; }
     .hero--featured .hero-bg { background-position: 60% top; }
+    .hero-bg--featured img { object-position: 60% top; }
     .hero--featured .hero-gradient {
         background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 75%, transparent) 35%, transparent 100%);
     }
     .hero--featured .hero-content { max-width: 100%; padding: 18px 18px 64px; }
     .hero--featured .hero-title { font-size: 42px; }
     .hero-feature-nav { right: 18px; bottom: 12px; }
+}
+
+@media (max-width: 720px) {
+    .carousel-wrapper {
+        height: 260px;
+    }
+    .carousel-poster,
+    .carousel-poster--placeholder {
+        width: clamp(116px, 29vw, 155px);
+        height: auto;
+        aspect-ratio: 2 / 3;
+    }
+    .carousel-info {
+        max-width: 155px;
+    }
+    .carousel-btn {
+        width: 30px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-item {
+        will-change: auto;
+    }
 }
 body.no-anim .hero-bg--featured { animation: none; }
 

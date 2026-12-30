@@ -27,6 +27,7 @@ import {
 import TrailerModal from "../components/TrailerModal";
 import WatchPanel from "../components/WatchPanel";
 import CastModal from "../components/CastModal";
+import DetailBackdrop from "../components/DetailBackdrop";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 import {
   fetchTVRating,
@@ -807,17 +808,12 @@ export default function TVPage({
       {!loading && (
         <>
           <div className="detail-hero">
-            <div
-              className="detail-bg"
-              style={{
-                backgroundImage: `url(${imgUrl(d.backdrop_path, "w1280")})`,
-              }}
-            />
+            <DetailBackdrop path={d.backdrop_path} />
             <div className="detail-gradient" />
             <div className="detail-content">
               <div className="detail-poster">
                 {d.poster_path ? (
-                  <img src={imgUrl(d.poster_path)} alt={title} loading="lazy" />
+                  <img src={imgUrl(d.poster_path)} alt={title} decoding="async" fetchpriority="high" />
                 ) : (
                   <div
                     style={{

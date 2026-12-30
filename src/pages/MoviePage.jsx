@@ -31,6 +31,7 @@ import {
   getRatingCountry,
 } from "../utils/ageRating";
 import CastModal from "../components/CastModal";
+import DetailBackdrop from "../components/DetailBackdrop";
 import { useCredits } from "../utils/useCredits";
 import { useSources } from "../utils/playable";
 import { recordManualProgress } from "../utils/manualProgress";
@@ -243,17 +244,12 @@ export default function MoviePage({
   return (
     <div className="fade-in">
       <div className="detail-hero">
-        <div
-          className="detail-bg"
-          style={{
-            backgroundImage: `url(${imgUrl(d.backdrop_path, "w1280")})`,
-          }}
-        />
+        <DetailBackdrop path={d.backdrop_path} />
         <div className="detail-gradient" />
         <div className="detail-content">
           <div className="detail-poster" style={{ position: "relative" }}>
             {d.poster_path ? (
-              <img src={imgUrl(d.poster_path)} alt={title} loading="lazy" />
+              <img src={imgUrl(d.poster_path)} alt={title} decoding="async" fetchpriority="high" />
             ) : (
               <div
                 style={{

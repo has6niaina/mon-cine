@@ -263,15 +263,19 @@ export default function HomePage({
       {/* ── Hero (always first) ── */}
       {!loading && hero && (
         <div className="hero hero--featured">
-          <div
-            key={hero.id}
-            className="hero-bg hero-bg--featured"
-            style={{
-              backgroundImage: hero.backdrop_path
-                ? `url(${imgUrl(hero.backdrop_path, "original")})`
-                : hero.poster_path ? `url(${imgUrl(hero.poster_path, "w780")})` : undefined,
-            }}
-          />
+          {(hero.backdrop_path || hero.poster_path) && (
+            <picture key={hero.id} className="hero-bg hero-bg--featured">
+              {hero.backdrop_path && (
+                <source media="(max-width: 720px)" srcSet={imgUrl(hero.backdrop_path, "w780")} />
+              )}
+              <img
+                src={imgUrl(hero.backdrop_path || hero.poster_path, hero.backdrop_path ? "w1280" : "w780")}
+                alt=""
+                decoding="async"
+                fetchpriority="high"
+              />
+            </picture>
+          )}
           <div className="hero-gradient" />
           <div className="hero-content">
             <div className="hero-type">{t("home.heroType")}</div>

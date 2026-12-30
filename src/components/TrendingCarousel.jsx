@@ -3,25 +3,9 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { imgUrl, isAnimeContent } from "../utils/api";
 import { usePlayableKind } from "../utils/playable";
+import { getCarouselDots, getCarouselSlots } from "../utils/carouselLayout";
+import { registerCarouselFocus } from "../utils/carouselFocus";
 import { StarIcon, ChevronLeftIcon, ChevronRightIcon } from "./Icons";
-
-const VISIBLE = 5;
-const HALF = Math.floor(VISIBLE / 2);
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-// Compute visibility ratio of el inside scrollRoot (or viewport)
-function visibilityRatio(el, scrollRoot) {
-  const r = el.getBoundingClientRect();
-  const rootTop = scrollRoot ? scrollRoot.getBoundingClientRect().top : 0;
-  const rootHeight = scrollRoot
-    ? scrollRoot.getBoundingClientRect().height
-    : window.innerHeight;
-  const visTop = Math.max(r.top, rootTop);
-  const visBottom = Math.min(r.bottom, rootTop + rootHeight);
-  const px = Math.max(0, visBottom - visTop);
-  return r.height > 0 ? px / r.height : 0;
-}
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -40,10 +24,11 @@ const RatingBadge = memo(function RatingBadge({ cert, restricted }) {
 
 const CarouselSlot = memo(function CarouselSlot({
   item,
+  index,
   offset,
   onSelect,
   onFocus,
-  animating,
+  wrapped,
   ageRating,
   restricted,
   isAnime,
@@ -58,7 +43,7 @@ const CarouselSlot = memo(function CarouselSlot({
 
   const scale = isCenter ? 1 : abs === 1 ? 0.75 : 0.54;
   const opacity = isCenter ? 1 : abs === 1 ? 0.65 : 0.35;
-  const tx = offset * 230;
+  const buffered = Math.abs(offset) > 2;
 
   // Stable date comparison — avoids new Date() on every render by caching today
   const rawDate = item.release_date || item.first_air_date;
@@ -83,22 +68,24 @@ const CarouselSlot = memo(function CarouselSlot({
 
   return (
     <div
-      className={`carousel-item${isCenter ? " carousel-item--active" : ""}${animating ? " carousel-item--animating" : ""}`}
+      className={`carousel-item${isCenter ? " carousel-item--active" : ""}${buffered ? " carousel-item--buffered" : ""}${wrapped ? " carousel-item--wrapped" : ""}`}
       style={{
-        transform: `translateX(${tx}px) scale(${scale})`,
-        opacity,
+        transform: `translateX(calc(${offset} * var(--carousel-step))) scale(${scale})`,
+        opacity: buffered ? 0 : opacity,
         zIndex: isCenter ? 10 : abs === 1 ? 6 : 2,
-        cursor: "pointer",
-        pointerEvents: "auto",
+        cursor: buffered ? "default" : "pointer",
+        pointerEvents: buffered ? "none" : "auto",
       }}
-      role="button"
+      role={buffered ? undefined : "button"}
+      aria-hidden={buffered || undefined}
       tabIndex={isCenter ? 0 : -1}
       aria-label={title}
-      onClick={isCenter ? onSelect : onFocus}
+      onClick={buffered ? undefined : () => isCenter ? onSelect(item) : onFocus(index)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          (isCenter ? onSelect : onFocus)?.();
+          if (isCenter) onSelect(item);
+          else if (!buffered) onFocus(index);
         }
       }}
     >
@@ -110,6 +97,9 @@ const CarouselSlot = memo(function CarouselSlot({
             className="carousel-poster"
             draggable={false}
             loading={abs > 1 ? "lazy" : "eager"}
+            decoding="async"
+            width={170}
+            height={255}
           />
         ) : (
           <div className="carousel-poster carousel-poster--placeholder">
@@ -176,108 +166,61 @@ export default function TrendingCarousel({
   const count = items.length;
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [animating, setAnimating] = useState(false);
+  const previousRef = useRef(0);
+  const hoverRef = useRef(false);
 
   const intervalRef = useRef(null);
   const isFocusedRef = useRef(false);
   const wheelThrottle = useRef(false);
   const touchStartX = useRef(null);
   const containerRef = useRef(null);
-  const animTimeout = useRef(null);
   const sectionRef = useRef(null);
 
   // ── Navigation ─────────────────────────────────────────────────────────────
 
-  const go = useCallback(
-    (idx) => {
-      const next = ((idx % count) + count) % count;
-      const curr = activeRef.current;
-      if (next === curr) return;
-      const fwd = (next - curr + count) % count;
-      setDirection(fwd <= count / 2 ? 1 : -1);
-      setAnimating(true);
-      clearTimeout(animTimeout.current);
-      animTimeout.current = setTimeout(() => setAnimating(false), 420);
-      activeRef.current = next;
-      setActive(next);
-    },
-    [count],
-  );
+  const go = useCallback((idx) => {
+    if (count <= 1) return;
+    const next = ((idx % count) + count) % count;
+    if (next === activeRef.current) return;
+    previousRef.current = activeRef.current;
+    activeRef.current = next;
+    setActive(next);
+  }, [count]);
 
   const goNext = useCallback(() => go(activeRef.current + 1), [go]);
   const goPrev = useCallback(() => go(activeRef.current - 1), [go]);
 
   const startCycle = useCallback(() => {
     clearInterval(intervalRef.current);
-    if (sectionRef.current?.contains(document.activeElement) ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    intervalRef.current = setInterval(() => go(activeRef.current + 1), 4500);
-  }, [go]);
+    if (!isFocusedRef.current || hoverRef.current || document.hidden ||
+        sectionRef.current?.contains(document.activeElement) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.body.classList.contains("no-anim")) return;
+    intervalRef.current = setInterval(goNext, 4500);
+  }, [goNext]);
 
-  // resetInterval: always restarts cycle (used after manual interaction)
   const resetInterval = useCallback(() => startCycle(), [startCycle]);
 
-  // ── Focus-aware auto-cycle ─────────────────────────────────────────────────
-  // Only the carousel that is MOST visible in .main cycles automatically.
+  useEffect(() => {
+    if (count <= 1 || !sectionRef.current) return;
+    return registerCarouselFocus(sectionRef.current, (focused) => {
+      isFocusedRef.current = focused;
+      if (focused) startCycle();
+      else clearInterval(intervalRef.current);
+    });
+  }, [count, startCycle]);
 
   useEffect(() => {
-    if (count <= 1) return;
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-    const scrollRoot = document.querySelector(".main");
-
-    const updateFocus = () => {
-      const allSections = document.querySelectorAll(".carousel-section");
-      let bestEl = null;
-      let bestRatio = -1;
-      allSections.forEach((el) => {
-        const r = visibilityRatio(el, scrollRoot);
-        if (r > bestRatio) {
-          bestRatio = r;
-          bestEl = el;
-        }
-      });
-
-      const should = bestEl === sectionEl && bestRatio > 0.1;
-      if (should && !isFocusedRef.current) {
-        isFocusedRef.current = true;
-        startCycle();
-      } else if (!should && isFocusedRef.current) {
-        isFocusedRef.current = false;
-        clearInterval(intervalRef.current);
-      }
-    };
-
-    const scrollEl = scrollRoot || window;
-    scrollEl.addEventListener("scroll", updateFocus, { passive: true });
-    window.addEventListener("resize", updateFocus, { passive: true });
-
-    // IntersectionObserver for out-of-view fast-path (stop immediately when hidden)
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          isFocusedRef.current = false;
-          clearInterval(intervalRef.current);
-        } else {
-          updateFocus();
-        }
-      },
-      { root: scrollRoot, threshold: 0 },
-    );
-    observer.observe(sectionEl);
-
-    // Initial check after first paint
-    const id = requestAnimationFrame(updateFocus);
-
+    if (activeRef.current >= count) {
+      activeRef.current = 0;
+      previousRef.current = 0;
+      setActive(0);
+    }
     return () => {
-      scrollEl.removeEventListener("scroll", updateFocus);
-      window.removeEventListener("resize", updateFocus);
-      observer.disconnect();
-      cancelAnimationFrame(id);
+      isFocusedRef.current = false;
       clearInterval(intervalRef.current);
     };
-  }, [count, startCycle]);
+  }, [count]);
 
   // ── Wheel ──────────────────────────────────────────────────────────────────
 
@@ -345,48 +288,23 @@ export default function TrendingCarousel({
 
   // ── Slot & rating data ─────────────────────────────────────────────────────
 
-  // Stable slot array — only rebuilt when active or count changes
+  const activeIndex = count ? active % count : 0;
   const slots = useMemo(
-    () =>
-      Array.from({ length: VISIBLE }, (_, i) => {
-        const offset = i - HALF;
-        const idx = (((active + offset) % count) + count) % count;
-        return { offset, idx };
-      }),
-    [active, count],
+    () => getCarouselSlots(count, activeIndex, previousRef.current % (count || 1)),
+    [count, activeIndex],
   );
 
-  // Stable per-slot onSelect/onFocus handlers — keyed by offset so memo works
-  const slotHandlers = useMemo(() => {
-    const handlers = {};
-    for (let i = 0; i < VISIBLE; i++) {
-      const offset = i - HALF;
-      const idx = (((active + offset) % count) + count) % count;
-      if (offset === 0) {
-        handlers[offset] = {
-          onSelect: () => onSelect(items[idx]),
-          onFocus: null,
-        };
-      } else {
-        const captured = idx;
-        handlers[offset] = {
-          onSelect: null,
-          onFocus: () => {
-            go(captured);
-            resetInterval();
-          },
-        };
-      }
-    }
-    return handlers;
-  }, [active, count, items, onSelect, go, resetInterval]);
+  const selectIndex = useCallback((index) => {
+    go(index);
+    resetInterval();
+  }, [go, resetInterval]);
 
-  const activeItem = items[active];
+  const activeItem = items[activeIndex];
   const activeType = activeItem?.media_type === "tv" ? "tv" : "movie";
   const activeRatingKey = activeItem ? `${activeType}_${activeItem.id}` : null;
   const activeRating = activeRatingKey ? ratingsMap[activeRatingKey] || {} : {};
 
-  const dotCount = Math.min(count, 15);
+  const dots = getCarouselDots(count, activeIndex);
 
   if (!items || count === 0) return null;
 
@@ -394,6 +312,16 @@ export default function TrendingCarousel({
     <div
       className="carousel-section"
       ref={sectionRef}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") {
+          hoverRef.current = true;
+          clearInterval(intervalRef.current);
+        }
+      }}
+      onPointerLeave={() => {
+        hoverRef.current = false;
+        startCycle();
+      }}
       onFocus={() => clearInterval(intervalRef.current)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget) && isFocusedRef.current) startCycle();
@@ -425,25 +353,23 @@ export default function TrendingCarousel({
           <ChevronLeftIcon size={22} />
         </button>
 
-        <div
-          className={`carousel-track${animating ? ` carousel-track--dir-${direction > 0 ? "fwd" : "bwd"}` : ""}`}
-        >
-          {slots.map(({ offset, idx }) => {
+        <div className="carousel-track">
+          {slots.map(({ offset, index, previousOffset }) => {
             const isCenter = offset === 0;
             const ratingData = isCenter ? activeRating : {};
-            const h = slotHandlers[offset];
             return (
               <CarouselSlot
-                key={offset}
-                item={items[idx]}
+                key={index}
+                index={index}
+                item={items[index]}
                 offset={offset}
-                onSelect={h.onSelect}
-                onFocus={h.onFocus}
-                animating={animating}
+                wrapped={Math.abs(offset - previousOffset) > 3}
+                onSelect={onSelect}
+                onFocus={selectIndex}
                 ageRating={isCenter ? ratingData.cert : null}
                 restricted={isCenter ? ratingData.restricted : false}
-                isAnime={isCenter ? isAnimeContent(items[idx]) : false}
-                plays={isCenter ? playableKind(items[idx]) : null}
+                isAnime={isCenter ? isAnimeContent(items[index]) : false}
+                plays={isCenter ? playableKind(items[index]) : null}
               />
             );
           })}
@@ -459,7 +385,7 @@ export default function TrendingCarousel({
       </div>
 
       <div className="carousel-dots">
-        {Array.from({ length: dotCount }, (_, i) => (
+        {dots.map((i) => (
           <button
             key={`dot-${i}`}
             className={`carousel-dot${active === i ? " carousel-dot--active" : ""}`}
@@ -467,8 +393,8 @@ export default function TrendingCarousel({
             aria-label={t("trending.goTo", { number: i + 1 })}
           />
         ))}
-        {count > 15 && (
-          <span className="carousel-dots__more">+{count - 15}</span>
+        {count > dots.length && (
+          <span className="carousel-dots__more">+{count - dots.length}</span>
         )}
       </div>
     </div>
