@@ -610,6 +610,12 @@
     }
   },
   "player": {
+    "englishCards": "cartons en anglais, sans musique",
+    "englishCardsShort": "cartons en anglais, version de {{minutes}} min",
+    "englishSubtitles": "cartons en allemand, sous-titres anglais",
+    "germanCards": "cartons en allemand",
+    "englishAudioSafari": "Ce fichier a aussi une piste en anglais, mais ce navigateur ne sait pas changer de piste. Ouvre-le dans Safari pour l'entendre.",
+    "englishAudioNo": "Ce fichier a aussi une piste en anglais, mais ce navigateur ne sait pas changer de piste. Il faut une copie avec l'anglais en premier.",
     "play": "Lecture",
     "pause": "Pause",
     "mute": "Couper le son",

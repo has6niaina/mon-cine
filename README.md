@@ -19,6 +19,7 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 - Open a player from a title page and switch sources from the player menu. Availability and playback controls depend on the provider.
 - Rewind or advance 10 seconds with the large buttons in the middle of the player.
 - Skip an intro manually or automatically, at times that belong to the video being played. See [Skipping the intro](#skipping-the-intro).
+- Watch in English first, even when the app is in French. See [Films in English](#films-in-english).
 - Download the free films, with a choice of quality and format. See [Downloading free films](#downloading-free-films).
 - Explore curated free films and see viewing availability from JustWatch through TMDB.
 - Play personal videos with subtitles. Selected files remain on your device.
@@ -40,6 +41,15 @@ In the app's own player (free films and personal videos), the times come from th
 6. the comparison with another episode of the same season among your videos, done in the browser.
 
 Times from AniSkip and TheIntroDB are used only when the length of the video matches. When no source knows the video, no button appears: use "Set times" in the player menu.
+
+### Films in English
+
+In the app's own players, whatever the language of the interface:
+
+- **Trailers**: the English one from TMDB, or the one in the language of the pages when there is none.
+- **Built-in free films**: original English versions. *Nosferatu* starts with a copy whose title cards are in English. *The Cabinet of Dr. Caligari* starts with the complete film, in German with English subtitles; a shorter copy with English title cards is in the player menu.
+- **Internet Archive**: copies marked as English come first. Copies marked as dubbed or in another language are left out of the browsing page, and come last on a film's page. Most items do not give their language.
+- **Your own files**: when a file has several sound tracks, the English one is turned on in Safari. Chrome, Edge and Firefox always play the first track; the player then tells you that an English one exists.
 
 ### Downloading free films
 

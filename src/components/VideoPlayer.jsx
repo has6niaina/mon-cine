@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BTN, useGamepadLoop } from "../utils/gamepad";
 import { setPlayerGamepadActive } from "../utils/gamepadPlayerState";
 import { formatTime, storage, STORAGE_KEYS } from "../utils/storage";
+import { turnOnEnglishAudio } from "../utils/language";
 import { loadSubtitle } from "../utils/subtitles";
 import { activeSkipSegment } from "../utils/skipSegments";
 import {
@@ -27,7 +28,9 @@ const SAVE_EVERY = 5000;
  */
 export default function VideoPlayer({
   src,
-  subtitles = [], // File[]
+  subtitles = [], // File[], or [{ url, lang }]
+  needsSubtitles, // the film cannot be followed without them: shown from the start
+  notice, // a sentence about this video, shown for a while
   progressKey,
   playerSettings,
   saveProgress,
@@ -68,6 +71,12 @@ export default function VideoPlayer({
   const [activeTrack, setActiveTrack] = useState(-1);
   const [subMenu, setSubMenu] = useState(false);
   const [skipPrompt, setSkipPrompt] = useState(null);
+  const [noticeClosed, setNoticeClosed] = useState(false);
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNoticeClosed(true), 15000);
+    return () => clearTimeout(id);
+  }, [notice]);
 
   const accent = playerSettings?.accentColor || "#ffffff";
   const wantedLang = playerSettings?.subtitleLang || null;
@@ -117,6 +126,7 @@ export default function VideoPlayer({
     cb.current.onDuration?.(v.duration);
     if (Number.isFinite(v.duration)) storage.set("duration_" + progressKey, Math.floor(v.duration));
     v.playbackRate = speed;
+    turnOnEnglishAudio(v);
     const start = fromStart ? 0 : storage.get("dlTime_" + progressKey) || 0;
     // Close to the end means "watch again", not "resume"
     if (start > 5 && start < v.duration * 0.95) v.currentTime = start;
@@ -322,7 +332,8 @@ export default function VideoPlayer({
     addSubtitleFiles(subtitles).then((list) => {
       if (!mounted) return;
       setTracks(list);
-      setActiveTrack(wantedLang ? list.findIndex((s) => s.lang === wantedLang) : -1);
+      const wanted = wantedLang ? list.findIndex((s) => s.lang === wantedLang) : -1;
+      setActiveTrack(wanted < 0 && needsSubtitles && list.length ? 0 : wanted);
     });
     return () => {
       mounted = false;
@@ -404,6 +415,15 @@ export default function VideoPlayer({
           <track key={s.url} kind="subtitles" src={s.url} srcLang={s.lang} label={s.label} />
         ))}
       </video>
+
+      {notice && !noticeClosed && (
+        <div className="vp-notice" role="status">
+          <p>{notice}</p>
+          <button type="button" onClick={() => setNoticeClosed(true)} aria-label={t("common.close")}>
+            <CloseIcon />
+          </button>
+        </div>
+      )}
 
       {!failed && (
         <div className="vp-middle">

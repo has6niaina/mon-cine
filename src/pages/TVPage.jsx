@@ -10,6 +10,7 @@ import {
   isAnimeContent,
   fetchEpisodeGroup,
 } from "../utils/api";
+import { fetchTrailer } from "../utils/trailers";
 import { EPISODE_GROUP_IDS } from "../utils/episodeGroups";
 import {
   PlayIcon,
@@ -361,15 +362,8 @@ export default function TVPage({
 
   useEffect(() => {
     let mounted = true;
-    tmdbFetch(`/tv/${item.id}/videos`, apiKey)
-      .then((data) => {
-        if (!mounted) return;
-        const videos = data.results || [];
-        const trailer =
-          videos.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
-          videos.find((v) => v.site === "YouTube");
-        if (trailer) setTrailerKey(trailer.key);
-      })
+    fetchTrailer("tv", item.id, apiKey)
+      .then((key) => mounted && key && setTrailerKey(key))
       .catch(() => {});
     return () => {
       mounted = false;

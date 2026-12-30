@@ -51,7 +51,8 @@ export function useSources(media) {
         id: `archive-${f.id}`,
         kind: "archive",
         label: "Internet Archive",
-        note: f.runtime || f.year,
+        // Say so when the copy is not in English
+        note: [f.rank === 2 ? f.language : null, f.runtime || f.year].filter(Boolean).join(" · "),
         film: f,
         page: detailsUrl(f.id),
       })),

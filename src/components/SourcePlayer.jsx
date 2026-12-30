@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { readAudioTracks } from "../utils/audioTracks";
+import { canPickAudio, englishTrack } from "../utils/language";
 import { openVideo } from "../utils/localVideos";
 import { getSourceMenuPosition } from "../utils/playerMenu";
 import { downloadTargets } from "../utils/downloads";
@@ -9,6 +11,15 @@ import VideoPlayer from "./VideoPlayer";
 import DownloadDialog from "./DownloadDialog";
 import ExternalSourceOptions from "./ExternalSourceOptions";
 import { DownloadIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
+
+/** Why the English sound of this file cannot be played here, if it has one. */
+async function missedEnglish(file) {
+  if (canPickAudio()) return null;
+  const tracks = await readAudioTracks(file);
+  // The first track is the one that plays
+  if (tracks.length < 2 || englishTrack(tracks) < 1) return null;
+  return /\.(mp4|m4v|mov)$/i.test(file.name) ? "player.englishAudioSafari" : "player.englishAudioNo";
+}
 
 const labelOf = (source, t) => (source.kind === "own" ? t("watch.own.title") : source.label);
 
@@ -39,6 +50,7 @@ export default function SourcePlayer({
   const { t } = useTranslation();
   const [currentId, setCurrentId] = useState(initialSourceId || sources[0]?.id);
   const [own, setOwn] = useState(null); // { src, subs, file } of the user's file
+  const [notice, setNotice] = useState(null); // translation key
   const [length, setLength] = useState(null); // { id, duration } of the video
   const [downloading, setDownloading] = useState(false);
   const [menu, setMenu] = useState(null); // { top, left }
@@ -84,11 +96,13 @@ export default function SourcePlayer({
     let mounted = true;
     let url;
     setOwn(null);
+    setNotice(null);
     openVideo(video)
       .then(({ file, subs }) => {
         if (!mounted) return;
         url = URL.createObjectURL(file);
         setOwn({ src: url, subs, file });
+        missedEnglish(file).then((key) => mounted && setNotice(key));
       })
       .catch((e) => mounted && nextRef.current(e.code));
     return () => {
@@ -182,7 +196,9 @@ export default function SourcePlayer({
             >
               <span>{labelOf(s, t)}</span>
               {s.tag && <span className="source-dropdown__tag">{s.tag}</span>}
-              {s.note && <span className="source-dropdown__note">{s.note}</span>}
+              {(s.note || s.noteKey) && (
+                <span className="source-dropdown__note">{s.note || t(s.noteKey, s.noteValues)}</span>
+              )}
             </button>
           ))}
           {media && onSelectExternal && (
@@ -232,7 +248,9 @@ export default function SourcePlayer({
     <VideoPlayer
       key={id}
       src={src}
-      subtitles={kind === "own" ? own.subs : undefined}
+      subtitles={kind === "own" ? own.subs : source.subtitles}
+      needsSubtitles={!!source.subtitles}
+      notice={kind === "own" && notice ? t(notice) : null}
       overlay={overlay}
       online={kind !== "own"}
       onError={() => next()}

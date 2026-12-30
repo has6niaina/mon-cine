@@ -69,13 +69,29 @@ export function decodeText(buffer) {
   }
 }
 
-/** File → { url, label, lang } ready for a <track>. Revoke url when done. */
+const labelOf = (lang) => SUBTITLE_LANGUAGES.find((l) => l.code === lang)?.label;
+
+/**
+ * A file of the user, or { url, lang } on a site → { url, label, lang } ready
+ * for a <track>. Revoke url when done.
+ */
 export async function loadSubtitle(file) {
+  if (!file.arrayBuffer) {
+    const res = await fetch(file.url);
+    const text = res.ok ? toVtt(await res.text()) : "";
+    // An error of the site also comes as text
+    if (!text.includes("-->")) throw new Error("no subtitles");
+    return {
+      url: URL.createObjectURL(new Blob([text], { type: "text/vtt" })),
+      lang: file.lang,
+      label: labelOf(file.lang) || file.lang,
+    };
+  }
   const vtt = toVtt(decodeText(await file.arrayBuffer()));
   const lang = langFromName(file.name);
   return {
     url: URL.createObjectURL(new Blob([vtt], { type: "text/vtt" })),
     lang: lang || "und",
-    label: SUBTITLE_LANGUAGES.find((l) => l.code === lang)?.label || file.name,
+    label: labelOf(lang) || file.name,
   };
 }

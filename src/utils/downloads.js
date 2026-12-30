@@ -135,7 +135,7 @@ export function downloadTargets(sources) {
     const key = s.kind === "url" ? s.film.file : s.film.id;
     if (seen.has(key)) return [];
     seen.add(key);
-    return [{ key, kind: s.kind, label: s.label, note: s.kind === "archive" ? s.note : null, film: s.film, page: s.page }];
+    return [{ key, kind: s.kind, label: s.label, note: s.kind === "archive" ? s.note : null, noteKey: s.downloadNoteKey || s.noteKey, noteValues: s.noteValues, film: s.film, page: s.page }];
   });
 }
 

@@ -3,10 +3,10 @@
 // Only the few bytes that hold them are read, never the whole film.
 
 const text = new TextDecoder();
-const view = async (file, start, end) => new DataView(await file.slice(start, end).arrayBuffer());
+export const view = async (file, start, end) => new DataView(await file.slice(start, end).arrayBuffer());
 
 // ── MP4 / MOV: moov → udta → chpl ────────────────────────────────────────────
-async function* boxes(file, start, end) {
+export async function* boxes(file, start, end) {
   let at = start;
   while (at + 8 <= end) {
     const head = await view(file, at, Math.min(at + 16, end));
@@ -23,7 +23,7 @@ async function* boxes(file, start, end) {
   }
 }
 
-async function findBox(file, path, start = 0, end = file.size) {
+export async function findBox(file, path, start = 0, end = file.size) {
   for await (const box of boxes(file, start, end)) {
     if (box.type !== path[0]) continue;
     return path.length === 1 ? box : findBox(file, path.slice(1), box.start, box.end);
@@ -48,7 +48,7 @@ async function mp4Chapters(file) {
 }
 
 // ── Matroska / WebM: Segment → Chapters ──────────────────────────────────────
-const ID = {
+export const ID = {
   segment: 0x18538067, seekHead: 0x114d9b74, seek: 0x4dbb, seekId: 0x53ab, seekPosition: 0x53ac,
   cluster: 0x1f43b675, chapters: 0x1043a770, edition: 0x45b9, atom: 0xb6,
   start: 0x91, end: 0x92, display: 0x80, title: 0x85, hidden: 0x98,
@@ -69,7 +69,7 @@ function readVint(d, at, keepMarker) {
   return { value: unknown ? Infinity : value, length };
 }
 
-function* elements(d, from = 0, to = d.byteLength) {
+export function* elements(d, from = 0, to = d.byteLength) {
   let at = from;
   while (at < to) {
     const id = readVint(d, at, true);
@@ -81,7 +81,7 @@ function* elements(d, from = 0, to = d.byteLength) {
   }
 }
 
-const uint = (d, e) => {
+export const uint = (d, e) => {
   let n = 0;
   for (let i = e.start; i < e.end; i++) n = n * 256 + d.getUint8(i);
   return n;

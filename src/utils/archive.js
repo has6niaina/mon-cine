@@ -7,6 +7,8 @@
 // The licence is declared by whoever uploaded the item, and public domain in
 // the United States is not always public domain elsewhere.
 
+import { languageRank } from "./language";
+
 export const BASE = "https://archive.org";
 export const MAX_YEAR = 1963;
 export const PAGE_SIZE = 30;
@@ -18,6 +20,13 @@ const RULES = [
   // Exploitation films dominate the "most viewed" order otherwise
   "-title:(sex OR nude OR nudist OR nudists)",
 ];
+
+// Copies said to be dubbed or in another language. Most items say nothing.
+const FOREIGN =
+  "-language:(dub OR dubbed OR dubbing OR " +
+  "fre OR fra OR french OR ger OR deu OR german OR spa OR spanish OR ita OR italian OR " +
+  "por OR portuguese OR rus OR russian OR dut OR nld OR dutch OR swe OR swedish OR dan OR danish OR " +
+  "pol OR polish OR jpn OR japanese OR chi OR zho OR chinese OR mandarin OR hin OR hindi OR ben OR bengali)";
 
 export const GENRES = [
   { id: "all", query: null },
@@ -42,11 +51,12 @@ export function searchWords(text) {
     .slice(0, 8);
 }
 
-export function buildQuery({ words = [], genre = "all", from = 1890, to = MAX_YEAR } = {}) {
+export function buildQuery({ words = [], genre = "all", from = 1890, to = MAX_YEAR, foreign = true } = {}) {
   const parts = [
     ...RULES,
     `year:[${Math.max(1890, from)} TO ${Math.min(MAX_YEAR, to)}]`,
   ];
+  if (!foreign) parts.push(FOREIGN);
   const g = GENRES.find((x) => x.id === genre)?.query;
   if (g) parts.push(g);
   if (words.length) parts.push(`title:(${words.join(" AND ")})`);
@@ -55,7 +65,7 @@ export function buildQuery({ words = [], genre = "all", from = 1890, to = MAX_YE
 
 export function searchUrl(query, page = 1, rows = PAGE_SIZE) {
   const p = new URLSearchParams({ q: query, rows, page, output: "json" });
-  ["identifier", "title", "year", "licenseurl", "runtime", "creator"].forEach((f) =>
+  ["identifier", "title", "year", "licenseurl", "runtime", "creator", "language"].forEach((f) =>
     p.append("fl[]", f),
   );
   p.append("sort[]", "downloads desc");
@@ -77,6 +87,8 @@ export function parseDocs(json) {
       year: String(first(d.year) || ""),
       creator: [].concat(d.creator || []).join(", "),
       runtime: first(d.runtime) || null,
+      language: [].concat(d.language || []).join(", ") || null,
+      rank: languageRank(d.language),
     }));
 }
 
@@ -88,7 +100,7 @@ export function cleanTitle(title) {
 }
 
 export async function searchFilms({ text, genre, page = 1, signal } = {}) {
-  const url = searchUrl(buildQuery({ words: searchWords(text), genre }), page);
+  const url = searchUrl(buildQuery({ words: searchWords(text), genre, foreign: false }), page);
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Internet Archive ${res.status}`);
   const json = await res.json();
@@ -106,7 +118,10 @@ const normalise = (t) =>
 /** True when an Archive title is the same film title (year and article aside). */
 export const sameTitle = (a, b) => !!normalise(a) && normalise(a) === normalise(b);
 
-/** Public-domain copies of one TMDB film. Empty for anything too recent. */
+/**
+ * Public-domain copies of one TMDB film. Empty for anything too recent.
+ * English copies come first, dubbed ones and other languages last.
+ */
 export async function findFilm({ titles, year, signal }) {
   const y = Number(year);
   if (!y || y > MAX_YEAR) return [];
@@ -121,7 +136,7 @@ export async function findFilm({ titles, year, signal }) {
       if (titles.some((t) => t && sameTitle(f.title, t))) seen.set(f.id, f);
     }
   }
-  return [...seen.values()].slice(0, 6);
+  return [...seen.values()].sort((a, b) => a.rank - b.rank).slice(0, 6);
 }
 
 const encodePath = (name) => name.split("/").map(encodeURIComponent).join("/");

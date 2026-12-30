@@ -6,9 +6,16 @@
 //   blender  made by the Blender Foundation, licence Creative Commons BY
 //   runtime  minutes, only where another film has the same title and year
 //   also     other titles TMDB may use
+//   english  another copy whose title cards are in English, for a film whose
+//            main file has them in another language ("first": play that one
+//            unless told otherwise; "minutes": it is a shorter version)
+//   subs     languages of the subtitles Commons has for the main file, needed
+//            to follow the film in English
 //   intro    seconds where the opening credits start and end in this very file,
 //            read on its pictures one by one. Left out where the film opens on
 //            the story, or where nobody checked.
+// All the talking films are the original English versions, and the title cards
+// of the other silent ones are in English.
 // Left out on purpose: copies whose restoration or music is under copyright.
 
 export const FREE_FILMS = [
@@ -17,7 +24,7 @@ export const FREE_FILMS = [
   { title: "Big Buck Bunny", year: 2008, dir: "c/c0", file: "Big_Buck_Bunny_4K.webm", genres: ["animation", "comedy"], blender: true },
   { title: "His Girl Friday", year: 1940, dir: "d/df", file: "His_Girl_Friday_(1940)_by_Howard_Hawks.webm", genres: ["comedy"], intro: [0, 60] },
   { title: "Sintel", year: 2010, dir: "7/79", file: "Sintel_movie_-_Blender_Fondation.ogv", genres: ["animation"], blender: true },
-  { title: "Nosferatu", year: 1922, dir: "7/78", file: "Nosferatu_(1922).webm", genres: ["silent", "horror"], also: ["Nosferatu, eine Symphonie des Grauens", "Nosferatu le vampire", "Nosferatu: A Symphony of Horror"] },
+  { title: "Nosferatu", year: 1922, dir: "7/78", file: "Nosferatu_(1922).webm", genres: ["silent", "horror"], also: ["Nosferatu, eine Symphonie des Grauens", "Nosferatu le vampire", "Nosferatu: A Symphony of Horror"], subs: ["en"], english: { dir: "0/02", file: "Nosferatu_(1922,_English_titles_1947).webm", tag: "480p", first: true } },
   { title: "McLintock!", year: 1963, dir: "0/02", file: "McLintock!_(1963_film).webm", genres: ["western", "comedy"], intro: [0, 118] },
   { title: "Sprite Fright", year: 2021, dir: "7/76", file: "Sprite_Fright_-_Blender_Open_Movie-full_movie.webm", genres: ["animation", "horror"], blender: true },
   { title: "The General", year: 1926, dir: "e/ee", file: "The_General_(1926).webm", genres: ["silent", "comedy"] },
@@ -26,7 +33,7 @@ export const FREE_FILMS = [
   { title: "Carnival of Souls", year: 1962, dir: "6/69", file: "Carnival_of_Souls_(1962)_by_Herk_Harvey.webm", genres: ["horror"], intro: [104, 197.5] },
   { title: "A Star Is Born", year: 1937, dir: "b/be", file: "A_Star_Is_Born_(1937).webm", genres: [], intro: [0, 70.5] },
   { title: "Spring", year: 2019, dir: "a/a5", file: "Spring_-_Blender_Open_Movie.webm", genres: ["animation"], blender: true, runtime: 8 },
-  { title: "The Cabinet of Dr. Caligari", year: 1920, dir: "8/88", file: "The_Cabinet_of_Dr._Caligari_(1920).webm", genres: ["silent", "horror"], also: ["Das Cabinet des Dr. Caligari", "Le Cabinet du docteur Caligari"] },
+  { title: "The Cabinet of Dr. Caligari", year: 1920, dir: "8/88", file: "The_Cabinet_of_Dr._Caligari_(1920).webm", genres: ["silent", "horror"], also: ["Das Cabinet des Dr. Caligari", "Le Cabinet du docteur Caligari"], subs: ["en"], english: { dir: "5/57", file: "The_Cabinet_of_Dr._Caligari.webm", tag: "480p", minutes: 51 } },
   { title: "The Little Shop of Horrors", year: 1960, dir: "2/20", file: "The_Little_Shop_of_Horrors_(1960)_by_Roger_Corman.webm", genres: ["comedy", "horror"], intro: [0, 110] },
   { title: "Gulliver's Travels", year: 1939, dir: "b/bb", file: "Gulliver's_Travels_(1939).webm", genres: ["animation"], intro: [0, 103] },
   { title: "Detour", year: 1945, dir: "b/b7", file: "Detour_(1945)_by_Edgar_G._Ulmer.webm", genres: ["noir"], runtime: 68, intro: [0, 78] },

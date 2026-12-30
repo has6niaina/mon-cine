@@ -5,8 +5,9 @@ const TMDB_BASE = "https://api.themoviedb.org/3";
 const IMG_BASE = "https://image.tmdb.org/t/p";
 
 // ── TMDB metadata language ────────────────────────────────────────────────────
-// Append the language query param to a TMDB path.
-function withLanguage(path) {
+// Append the language query param to a TMDB path, unless it already asks for one.
+export function withLanguage(path) {
+  if (/[?&]language=/.test(path)) return path;
   const lang = getTmdbLang();
   const sep = path.includes("?") ? "&" : "?";
   return `${path}${sep}language=${lang}`;

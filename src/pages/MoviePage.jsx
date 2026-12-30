@@ -7,6 +7,7 @@ import {
   cleanAnilistDescription,
   isAnimeContent,
 } from "../utils/api";
+import { fetchTrailer } from "../utils/trailers";
 import {
   PlayIcon,
   BookmarkIcon,
@@ -135,15 +136,8 @@ export default function MoviePage({
 
   useEffect(() => {
     let mounted = true;
-    tmdbFetch(`/movie/${item.id}/videos`, apiKey)
-      .then((data) => {
-        if (!mounted) return;
-        const videos = data.results || [];
-        const trailer =
-          videos.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
-          videos.find((v) => v.site === "YouTube");
-        if (trailer) setTrailerKey(trailer.key);
-      })
+    fetchTrailer("movie", item.id, apiKey)
+      .then((key) => mounted && key && setTrailerKey(key))
       .catch(() => {});
     return () => {
       mounted = false;

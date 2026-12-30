@@ -610,6 +610,12 @@
     }
   },
   "player": {
+    "englishCards": "English title cards, no music",
+    "englishCardsShort": "English title cards, {{minutes}} min version",
+    "englishSubtitles": "German title cards, English subtitles",
+    "germanCards": "German title cards",
+    "englishAudioSafari": "This file also has an English sound track, but this browser cannot change tracks. Open it in Safari to hear it.",
+    "englishAudioNo": "This file also has an English sound track, but this browser cannot change tracks. You need a copy where English comes first.",
     "play": "Play",
     "pause": "Pause",
     "mute": "Mute",

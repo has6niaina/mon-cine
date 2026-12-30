@@ -17,10 +17,28 @@ export const filmPage = (film) =>
 export const filmThumb = (film) =>
   `${COMMONS}/thumb/${film.dir}/${encodeURIComponent(film.file)}/330px--${encodeURIComponent(film.file)}.jpg`;
 
-/** The copies of a film, lightest first. */
+/** The subtitles of a Commons file, in the only format browsers read. */
+const subtitlesOf = (film) =>
+  (film.subs || []).map((lang) => ({
+    lang,
+    url: `https://commons.wikimedia.org/w/api.php?${new URLSearchParams({
+      action: "timedtext",
+      title: `File:${film.file}`,
+      lang,
+      trackformat: "vtt",
+      origin: "*",
+    })}`,
+  }));
+
+/** The copies of a film: in English first, then the lightest. */
 export function filmSources(film) {
   const name = encodeURIComponent(film.file);
   const base = { kind: "url", label: "Wikimedia Commons", page: filmPage(film), film };
+  if (film.subs) {
+    base.subtitles = subtitlesOf(film);
+    base.noteKey = "player.englishSubtitles";
+    base.downloadNoteKey = "player.germanCards"; // the subtitles are not in the file
+  }
   const list = [
     {
       ...base,
@@ -32,6 +50,22 @@ export function filmSources(film) {
   // Browsers no longer read the old Ogg video format
   if (/\.webm$/i.test(film.file))
     list.push({ ...base, id: "commons-full", tag: "MAX", src: `${COMMONS}/${film.dir}/${name}` });
+  const { english } = film;
+  if (english) {
+    // The times and subtitles of the main file do not fit this one
+    const copy = { ...film, dir: english.dir, file: english.file, intro: null, subs: null, english: null };
+    list[english.first ? "unshift" : "push"]({
+      kind: "url",
+      id: "commons-english",
+      label: "Wikimedia Commons",
+      tag: english.tag,
+      noteKey: english.minutes ? "player.englishCardsShort" : "player.englishCards",
+      noteValues: { minutes: english.minutes },
+      page: filmPage(copy),
+      film: copy,
+      src: `${COMMONS}/${english.dir}/${encodeURIComponent(english.file)}`,
+    });
+  }
   return list;
 }
 

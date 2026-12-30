@@ -3298,6 +3298,42 @@ kbd {
     max-width: 460px;
 }
 
+.vp-notice {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    z-index: 11;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: max-content;
+    max-width: min(460px, calc(100% - 24px));
+    padding: 10px 8px 10px 14px;
+    background: rgba(18, 18, 18, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    transform: translateX(-50%);
+}
+
+.vp-notice p {
+    margin: 0;
+}
+
+.vp-notice button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+}
+
 .vp-flash {
     position: absolute;
     top: 18%;

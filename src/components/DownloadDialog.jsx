@@ -99,6 +99,7 @@ function Files({ target, onPick, heading }) {
         <strong>
           {target.label}
           {heading && target.note ? ` · ${target.note}` : ""}
+          {heading && target.noteKey ? ` · ${t(target.noteKey, target.noteValues)}` : ""}
         </strong>
         <a href={target.page} target="_blank" rel="noreferrer">
           <ExternalLinkIcon /> {t("player.sourcePage")}
