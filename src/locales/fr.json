@@ -431,7 +431,8 @@
     "heroType": "Tendance · Film",
     "watchNow": "Regarder",
     "moreInfo": "Plus d'infos",
-    "seeAll": "Tout voir"
+    "seeAll": "Tout voir",
+    "featuredMovies": "Films à la une"
   },
   "mediaCard": {
     "noImage": "Pas d'image",
@@ -711,6 +712,18 @@
     "included": "Tu peux regarder ce titre ici, tout de suite.",
     "here": {
       "title": "Dans {{app}}"
+    },
+    "external": {
+      "title": "Lecteur externe",
+      "description": "Choisis un lecteur tiers pour ce titre. Le lecteur se charge uniquement après ouverture. La disponibilité et les langues dépendent du fournisseur.",
+      "choose": "Choisir un lecteur",
+      "configure": "À configurer",
+      "open": "Ouvrir le lecteur",
+      "close": "Fermer le lecteur",
+      "newTab": "Ouvrir dans un onglet",
+      "loading": "Préparation du lecteur…",
+      "error": "Impossible de préparer ce lecteur pour ce titre. Essaie un autre fournisseur.",
+      "noTracking": "Ce lecteur ne transmet pas la progression à Mon Ciné."
     }
   },
   "playable": {

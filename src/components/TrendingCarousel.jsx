@@ -91,7 +91,16 @@ const CarouselSlot = memo(function CarouselSlot({
         cursor: "pointer",
         pointerEvents: "auto",
       }}
+      role="button"
+      tabIndex={isCenter ? 0 : -1}
+      aria-label={title}
       onClick={isCenter ? onSelect : onFocus}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          (isCenter ? onSelect : onFocus)?.();
+        }
+      }}
     >
       <div className="carousel-poster-wrap">
         {poster ? (
@@ -201,6 +210,8 @@ export default function TrendingCarousel({
 
   const startCycle = useCallback(() => {
     clearInterval(intervalRef.current);
+    if (sectionRef.current?.contains(document.activeElement) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     intervalRef.current = setInterval(() => go(activeRef.current + 1), 4500);
   }, [go]);
 
@@ -380,7 +391,14 @@ export default function TrendingCarousel({
   if (!items || count === 0) return null;
 
   return (
-    <div className="carousel-section" ref={sectionRef}>
+    <div
+      className="carousel-section"
+      ref={sectionRef}
+      onFocus={() => clearInterval(intervalRef.current)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget) && isFocusedRef.current) startCycle();
+      }}
+    >
       <div className="section-title">
         {titleHighlight ? (
           <>

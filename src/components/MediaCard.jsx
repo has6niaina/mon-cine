@@ -86,7 +86,16 @@ const MediaCard = memo(function MediaCard({
     <>
       <div
         className={`card${isWatched ? " ep-watched" : ""}${isUnreleased ? " card--unreleased" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label={title}
         onClick={onClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick?.();
+          }
+        }}
         onContextMenu={isUnreleased ? undefined : openMenu}
       >
         <div className="card-poster">

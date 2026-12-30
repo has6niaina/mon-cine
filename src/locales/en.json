@@ -431,7 +431,8 @@
     "heroType": "Trending · Movie",
     "watchNow": "Watch Now",
     "moreInfo": "More Info",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "featuredMovies": "Featured movies"
   },
   "mediaCard": {
     "noImage": "No Image",
@@ -711,6 +712,18 @@
     "included": "You can watch this title here, right now.",
     "here": {
       "title": "In {{app}}"
+    },
+    "external": {
+      "title": "External player",
+      "description": "Choose a third-party player for this title. It loads only when opened. Availability and languages depend on the provider.",
+      "choose": "Choose a player",
+      "configure": "Not configured",
+      "open": "Open player",
+      "close": "Close player",
+      "newTab": "Open in a new tab",
+      "loading": "Preparing player…",
+      "error": "This player could not be prepared for this title. Try another provider.",
+      "noTracking": "This player does not report playback progress to Mon Ciné."
     }
   },
   "playable": {

@@ -11,6 +11,7 @@ Modifiée par Hasina, le 30 décembre 2026. Les changements sont résumés dans 
 
 - Tendances, recherche, recommandations, fiches des films et des séries, saisons et épisodes, distribution, sagas
 - Bandes-annonces officielles (YouTube, mode confidentialité renforcée)
+- **Lecteurs externes** : choix et configuration dans le [guide des lecteurs](docs/lecteurs-externes.md).
 - **Où regarder** : les services légaux qui proposent le titre dans ton pays (données JustWatch, via TMDB)
 - **Films gratuits** : 34 films complets et légaux qui démarrent en un clic, puis la recherche dans les films du domaine public d'Internet Archive
 - Bouton **Regarder** quand le film peut se lire dans l'application, **Où regarder** dans les autres cas

@@ -10,6 +10,7 @@ import {
 import { getWatchCountry, storage, STORAGE_KEYS } from "../utils/storage";
 import { licenceKey } from "../utils/freeFilms";
 import SourcePlayer from "./SourcePlayer";
+import ExternalPlayer from "./ExternalPlayer";
 import { CloseIcon, ExternalLinkIcon, FolderIcon, PlayIcon } from "./Icons";
 
 /**
@@ -113,6 +114,7 @@ export default function WatchPanel({
           onUnplayable={setError}
           onChooseFile={choose}
           onWhere={onMode && (() => onMode("where"))}
+          onExternal={onMode && (() => onMode("where"))}
           skipTimings={skipTimings}
           skipMode={skipMode}
           fromStart={restart > 0}
@@ -139,6 +141,15 @@ export default function WatchPanel({
             </p>
           )}
           <div className="watch-options">
+            <ExternalPlayer
+              key={progressKey}
+              media={media}
+              apiKey={apiKey}
+              progressKey={progressKey}
+              saveProgress={saveProgress}
+              onMarkWatched={onMarkWatched}
+              onStart={onStart}
+            />
             {sources.length > 0 && (
               <section className="watch-option">
                 <h3>{t("watch.here.title")}</h3>

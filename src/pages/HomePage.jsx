@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
 import TrendingCarousel from "../components/TrendingCarousel";
-import { ChevronRightIcon, ExternalLinkIcon, PlayIcon, StarIcon } from "../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, PlayIcon, StarIcon } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
@@ -51,7 +51,13 @@ export default function HomePage({
   onNavigate,
 }) {
   const { t } = useTranslation();
-  const hero = trending[0];
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const featured = useMemo(() => {
+    const withBackdrops = trending.filter((item) => item.backdrop_path);
+    return (withBackdrops.length ? withBackdrops : trending).slice(0, 5);
+  }, [trending]);
+  const activeFeature = featured.length ? featuredIndex % featured.length : 0;
+  const hero = featured[activeFeature];
 
   const [recommendedItems, setRecommendedItems] = useState([]);
   const [topRatedItems, setTopRatedItems] = useState([]);
@@ -258,11 +264,14 @@ export default function HomePage({
 
       {/* ── Hero (always first) ── */}
       {!loading && hero && (
-        <div className="hero">
+        <div className="hero hero--featured">
           <div
-            className="hero-bg"
+            key={hero.id}
+            className="hero-bg hero-bg--featured"
             style={{
-              backgroundImage: `url(${imgUrl(hero.backdrop_path, "original")})`,
+              backgroundImage: hero.backdrop_path
+                ? `url(${imgUrl(hero.backdrop_path, "original")})`
+                : hero.poster_path ? `url(${imgUrl(hero.poster_path, "w780")})` : undefined,
             }}
           />
           <div className="hero-gradient" />
@@ -270,10 +279,13 @@ export default function HomePage({
             <div className="hero-type">{t("home.heroType")}</div>
             <div className="hero-title">{hero.title || hero.name}</div>
             <div className="hero-meta">
-              <span className="hero-rating">
-                <StarIcon /> {hero.vote_average?.toFixed(1)}
-              </span>
-              <span>{hero.release_date?.slice(0, 4)}</span>
+              {hero.vote_average > 0 && (
+                <span className="hero-rating">
+                  <StarIcon /> {hero.vote_average.toFixed(1)}
+                </span>
+              )}
+              {hero.release_date && <span>{hero.release_date.slice(0, 4)}</span>}
+              <span>{t("common.movie")}</span>
             </div>
             <div className="hero-overview">{hero.overview}</div>
             <div className="hero-actions">
@@ -292,6 +304,38 @@ export default function HomePage({
               </button>
             </div>
           </div>
+          {featured.length > 1 && (
+            <div className="hero-feature-nav" role="group" aria-label={t("home.featuredMovies")}>
+              <button
+                type="button"
+                className="hero-feature-arrow"
+                aria-label={t("trending.previous")}
+                onClick={() => setFeaturedIndex((activeFeature + featured.length - 1) % featured.length)}
+              >
+                <ChevronLeftIcon size={20} />
+              </button>
+              <div className="hero-feature-dots">
+                {featured.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={index === activeFeature ? "is-active" : ""}
+                    aria-label={t("trending.goTo", { number: index + 1 })}
+                    aria-current={index === activeFeature ? "true" : undefined}
+                    onClick={() => setFeaturedIndex(index)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="hero-feature-arrow"
+                aria-label={t("trending.next")}
+                onClick={() => setFeaturedIndex((activeFeature + 1) % featured.length)}
+              >
+                <ChevronRightIcon size={20} />
+              </button>
+            </div>
+          )}
         </div>
       )}
 

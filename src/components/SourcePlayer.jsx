@@ -19,6 +19,7 @@ export default function SourcePlayer({
   onUnplayable, // nothing could be opened: (error code)
   onChooseFile,
   onWhere, // "where to watch" for this title
+  onExternal, // open the external player selection
   children,
   ...player
 }) {
@@ -127,10 +128,15 @@ export default function SourcePlayer({
               {s.note && <span className="source-dropdown__note">{s.note}</span>}
             </button>
           ))}
-          {(onChooseFile || onWhere || source.page) && <div className="source-dropdown__sep" />}
+          {(onChooseFile || onWhere || onExternal || source.page) && <div className="source-dropdown__sep" />}
           {onChooseFile && (
             <button className="source-dropdown__item" role="menuitem" onClick={onChooseFile}>
               <FolderIcon /> {t("watch.own.choose")}
+            </button>
+          )}
+          {onExternal && (
+            <button className="source-dropdown__item" role="menuitem" onClick={onExternal}>
+              <SourceIcon /> {t("watch.external.title")}
             </button>
           )}
           {onWhere && (

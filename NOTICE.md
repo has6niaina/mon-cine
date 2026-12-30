@@ -12,6 +12,8 @@ It is distributed under the same licence, GPL-3.0, without any warranty. See
 
 ## What changed
 
+- Added a configurable external player selector and a featured-film navigator.
+
 - Runs in a web browser instead of Electron. Data is kept in the browser
   (localStorage, IndexedDB), pages have their own address, and the layout
   adapts to phones.
