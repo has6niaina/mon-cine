@@ -604,8 +604,6 @@
   "player": {
     "play": "Play",
     "pause": "Pause",
-    "back15": "Back 15 seconds",
-    "forward15": "Forward 15 seconds",
     "mute": "Mute",
     "unmute": "Unmute",
     "volume": "Volume {{percent}}%",
@@ -627,7 +625,9 @@
     "changeSource": "Change source",
     "sourcePage": "Film page and licence",
     "cannotLoad": "This film didn't load.",
-    "cannotLoadHint": "Check your connection, then start it again. You can also pick another source in the top left corner."
+    "cannotLoadHint": "Check your connection, then start it again. You can also pick another source in the top left corner.",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds"
   },
   "videos": {
     "title": "MY VIDEOS",
@@ -712,7 +712,7 @@
       "save": "Save times",
       "clear": "Remove custom times",
       "invalid": "Enter valid times with the end after the start.",
-      "support": "Skipping works in the built-in player and with Vidlove when it reports playback time. Other external players may not support it."
+      "support": "Skip controls appear when the built-in player or a supported external player reports playback time. Supported sources include Vidlove, VidSrc and Vidrift."
     },
     "own": {
       "title": "Your video file",

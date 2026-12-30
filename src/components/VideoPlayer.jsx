@@ -177,7 +177,7 @@ export default function VideoPlayer({
   const seekBy = useCallback(
     (delta) => {
       const v = videoRef.current;
-      if (!v || !v.duration) return;
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
       v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + delta));
       say(`${delta > 0 ? "+" : "−"}${Math.abs(delta)} s`);
     },
@@ -474,10 +474,10 @@ export default function VideoPlayer({
             <Btn onClick={togglePlay} label={t(paused ? "player.play" : "player.pause")}>
               {paused ? <PlayIcon /> : <PauseIcon />}
             </Btn>
-            <Btn onClick={() => seekBy(-15)} label={t("player.back15")}>
+            <Btn onClick={() => seekBy(-10)} label={t("player.back10")} disabled={!Number.isFinite(duration) || duration <= 0}>
               <SkipBackIcon />
             </Btn>
-            <Btn onClick={() => seekBy(15)} label={t("player.forward15")}>
+            <Btn onClick={() => seekBy(10)} label={t("player.forward10")} disabled={!Number.isFinite(duration) || duration <= 0}>
               <SkipForwardIcon />
             </Btn>
             <Btn
@@ -572,11 +572,12 @@ export default function VideoPlayer({
   );
 }
 
-function Btn({ onClick, label, active, name = "", children }) {
+function Btn({ onClick, label, active, disabled, name = "", children }) {
   return (
     <button
       className={`vp-btn${name}${active ? " vp-btn--active" : ""}`}
       onClick={onClick}
+      disabled={disabled}
       title={label}
       aria-label={label}
     >

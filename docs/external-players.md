@@ -25,8 +25,12 @@ embedded player. Aether can be configured in the source file as described
 below.
 
 VidSrc, Vidlove, and Vidrift can report playback progress when their embedded
-players send events. Intro skipping in an external player is supported for
-Vidlove when playback time is reported. Other providers may require manual
+players send events. Mon Ciné shows 10-second rewind and forward controls
+after it receives a usable playback position and duration.
+
+When intro timings are available, these players can also use manual or
+automatic skipping. Set custom timings from the source menu, or use available
+anime timings. Other providers may require their own controls and manual
 progress tracking. Loading an embedded frame does not guarantee that the
 video is available.
 

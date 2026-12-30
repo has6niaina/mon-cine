@@ -17,7 +17,7 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 - Browse films and series, search the catalog, and explore cast, collections, seasons, and episodes.
 - Save titles, review watch history, resume playback, and mark progress at 25%, 50%, 75%, or 100%.
 - Open a player from a title page and switch sources from the player menu. Availability and playback controls depend on the provider.
-- Set custom intro timings or use available anime timings. Automatic and manual skipping depend on the player reporting playback time.
+- Rewind or advance 10 seconds from the player. Skip an intro manually or automatically when timings and player support are available.
 - Explore curated free films and see viewing availability from JustWatch through TMDB.
 - Play personal videos with subtitles. Selected files remain on your device.
 - Customize themes, language, home layout, age limits, and navigation preferences.
@@ -81,12 +81,15 @@ Preferences, watch history, and saved titles are stored in the browser. Clearing
 
 External players vary in availability and may require interaction before playback. Some cannot report playback progress or support seeking. In those cases, use the manual progress controls. Check the terms and rights applicable to any media you use.
 
-## Credits and license
+## Project and license
 
 Copyright © 2026 Hasina for the Mon Ciné contributions.
 
-Mon Ciné includes code from Streambert 2.7.0 by truelockmc. The original copyright and modification notices are preserved in [NOTICE.md](NOTICE.md). The project is distributed under the [GNU General Public License v3.0](LICENSE).
+Mon Ciné is distributed under the [GNU General Public License v3.0](LICENSE). See [NOTICE.md](NOTICE.md) for original copyright, third-party credits, and modification notices.
 
-Film and series information is provided by [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB. Viewing availability comes from [JustWatch](https://www.justwatch.com). Anime information and timings come from [AniList](https://anilist.co) and [AniSkip](https://aniskip.com).
+### Data and media credits
 
-Curated free films include material from [Wikimedia Commons](https://commons.wikimedia.org), [Internet Archive](https://archive.org), and [Blender Foundation](https://studio.blender.org/films/). Rights vary by title and location. Blender Foundation open movies are available under Creative Commons BY. Fonts are Bebas Neue and DM Sans under the SIL Open Font License.
+- Film and series data from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API and is not endorsed or certified by TMDB.
+- Viewing availability from [JustWatch](https://www.justwatch.com/). Anime data and timings from [AniList](https://anilist.co/) and [AniSkip](https://aniskip.com/).
+- Free films from [Wikimedia Commons](https://commons.wikimedia.org/), [Internet Archive](https://archive.org/), and [Blender Foundation](https://studio.blender.org/films/). Rights vary by title and location. Blender Foundation open movies use Creative Commons BY.
+- Bebas Neue and DM Sans fonts are distributed under the SIL Open Font License.

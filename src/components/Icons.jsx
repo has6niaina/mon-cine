@@ -322,7 +322,7 @@ export const PauseIcon = () => (
     <rect x="14" y="4" width="4" height="16" rx="1" />
   </svg>
 );
-const Skip15 = ({ children }) => (
+const Skip10 = ({ children }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     {children}
     <text
@@ -334,21 +334,21 @@ const Skip15 = ({ children }) => (
       fill="currentColor"
       stroke="none"
     >
-      15
+      10
     </text>
   </svg>
 );
 export const SkipBackIcon = () => (
-  <Skip15>
+  <Skip10>
     <path d="M4 5v5h5" />
     <path d="M4.6 10A8.5 8.5 0 1 1 3.5 14" />
-  </Skip15>
+  </Skip10>
 );
 export const SkipForwardIcon = () => (
-  <Skip15>
+  <Skip10>
     <path d="M20 5v5h-5" />
     <path d="M19.4 10A8.5 8.5 0 1 0 20.5 14" />
-  </Skip15>
+  </Skip10>
 );
 export const VolumeIcon = ({ off }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

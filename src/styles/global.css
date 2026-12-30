@@ -3530,6 +3530,25 @@ kbd {
     background: var(--red);
 }
 
+.external-seek-controls {
+    position: absolute;
+    z-index: 12;
+    left: 16px;
+    bottom: 64px;
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+}
+
+.external-seek-controls .vp-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+
 /* Subtitles move up while the controls are shown */
 .vp video::-webkit-media-text-track-container {
     transition: transform 0.25s;

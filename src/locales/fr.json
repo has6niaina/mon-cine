@@ -604,8 +604,6 @@
   "player": {
     "play": "Lecture",
     "pause": "Pause",
-    "back15": "Reculer de 15 secondes",
-    "forward15": "Avancer de 15 secondes",
     "mute": "Couper le son",
     "unmute": "Remettre le son",
     "volume": "Volume {{percent}} %",
@@ -627,7 +625,9 @@
     "changeSource": "Changer de source",
     "sourcePage": "Page et licence du film",
     "cannotLoad": "Ce film ne s'est pas chargé.",
-    "cannotLoadHint": "Vérifie ta connexion, puis relance-le. Tu peux aussi choisir une autre source en haut à gauche."
+    "cannotLoadHint": "Vérifie ta connexion, puis relance-le. Tu peux aussi choisir une autre source en haut à gauche.",
+    "back10": "Reculer de 10 secondes",
+    "forward10": "Avancer de 10 secondes"
   },
   "videos": {
     "title": "MES VIDÉOS",
@@ -712,7 +712,7 @@
       "save": "Enregistrer",
       "clear": "Supprimer les horaires personnalisés",
       "invalid": "Entre des horaires valides avec une fin après le début.",
-      "support": "Le bouton fonctionne dans le lecteur intégré et avec Vidlove lorsqu’il transmet le temps de lecture. Les autres lecteurs externes peuvent ne pas le permettre."
+      "support": "Le saut est disponible dans le lecteur intégré et avec les sources compatibles qui transmettent la position, notamment Vidlove, VidSrc et Vidrift."
     },
     "own": {
       "title": "Ton fichier vidéo",

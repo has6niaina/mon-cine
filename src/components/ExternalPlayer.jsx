@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { tmdbFetch } from "../utils/api";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 import { getSourceMenuPosition } from "../utils/playerMenu";
 import { activeSkipSegment } from "../utils/skipSegments";
+import { remoteSeekCommand, supportsRemoteSeek } from "../utils/remotePlayback";
 import ExternalSourceOptions from "./ExternalSourceOptions";
-import { CloseIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
+import { CloseIcon, ExternalLinkIcon, SourceIcon, SkipBackIcon, SkipForwardIcon } from "./Icons";
 import {
   DEFAULT_EXTERNAL_PLAYER,
   buildExternalPlayerUrl,
@@ -37,6 +38,8 @@ export default function ExternalPlayer({
   const [skipPrompt, setSkipPrompt] = useState(null);
   const skipSentRef = useRef(null);
   const pendingSeekRef = useRef(null);
+  const positionRef = useRef(null);
+  const [position, setPosition] = useState(null);
   const holdProgressRef = useRef(false);
   const [progressNotice, setProgressNotice] = useState(false);
   const menuRef = useRef(null);
@@ -50,6 +53,20 @@ export default function ExternalPlayer({
   const callbacks = useRef(null);
   callbacks.current = { saveProgress, onMarkWatched, onStart, onSeekHandled, seekRequest };
   const player = getExternalPlayerForMedia(selected, media);
+
+  const requestSeek = useCallback((request) => {
+    const current = positionRef.current;
+    const frame = frameRef.current?.contentWindow;
+    if (!src || !current || !frame) return false;
+    const command = remoteSeekCommand(player?.events, { ...current, ...request });
+    if (!command) return false;
+    frame.postMessage(command.message, new URL(src).origin);
+    pendingSeekRef.current = { time: command.destination, until: Date.now() + 4000 };
+    const next = { ...current, time: command.destination };
+    positionRef.current = next;
+    setPosition(next);
+    return true;
+  }, [src, player?.events]);
 
   advanceRef.current = () => {
     attemptedRef.current.add(selected);
@@ -97,6 +114,8 @@ export default function ExternalPlayer({
     setSkipPrompt(null);
     skipSentRef.current = null;
     pendingSeekRef.current = null;
+    positionRef.current = null;
+    setPosition(null);
     holdProgressRef.current = false;
     setProgressNotice(false);
     if (!open) return;
@@ -132,7 +151,7 @@ export default function ExternalPlayer({
   }, [open, selected, type, id, season, episode, apiKey, autoStart, attempt]);
 
   useEffect(() => {
-    if (!seekRequest || player?.events === "vidlove") return;
+    if (!seekRequest || supportsRemoteSeek(player?.events)) return;
     holdProgressRef.current = true;
     setProgressNotice(true);
     onSeekHandled?.();
@@ -187,30 +206,34 @@ export default function ExternalPlayer({
           return;
         }
         ({ currentTime: time, duration } = message);
-        playing = message.type === "vidrift:progress" || message.type === "vidrift:unpaused";
+        playing = message.type === "vidrift:progress" || message.type === "vidrift:unpaused" ||
+          (message.type === "vidrift:state" && message.paused === false);
         ended = message.type === "vidrift:ended";
       } else return;
       if (playing) start();
-      if (player.events === "vidlove" && Number.isFinite(time) && Number.isFinite(duration) && duration > 0) {
+      if (Number.isFinite(time) && time >= 0 && Number.isFinite(duration) && duration > 0) {
+        if (pendingSeekRef.current) {
+          const pending = pendingSeekRef.current;
+          if (Math.abs(time - pending.time) > 3 && Date.now() < pending.until) return;
+          pendingSeekRef.current = null;
+        }
+        const current = { time, duration };
+        positionRef.current = current;
+        setPosition(current);
         const request = callbacks.current.seekRequest;
         if (request) {
-          const target = Math.min(duration - 0.1, duration * request.percent / 100);
-          pendingSeekRef.current = target;
           holdProgressRef.current = request.percent === 100;
-          frameRef.current?.contentWindow?.postMessage({ type: "SET_TIME", time: target }, origin);
-          callbacks.current.onSeekHandled?.();
+          if (requestSeek({ target: Math.min(duration - 0.1, duration * request.percent / 100) })) {
+            callbacks.current.onSeekHandled?.();
+          }
           return;
-        }
-        if (pendingSeekRef.current != null) {
-          if (Math.abs(time - pendingSeekRef.current) > 3) return;
-          pendingSeekRef.current = null;
         }
         const part = skipMode === "off" ? null : activeSkipSegment(skipTimings, time, duration);
         if (part && skipMode === "auto" && playing && skipSentRef.current !== part) {
           skipSentRef.current = part;
-          frameRef.current?.contentWindow?.postMessage(
-            { type: "SET_TIME", time: Math.min(skipTimings[part].endTime, duration - 0.5) }, origin
-          );
+          requestSeek({ target: Math.min(skipTimings[part].endTime, duration - 0.5) });
+          setSkipPrompt(null);
+          return;
         }
         if (!part) skipSentRef.current = null;
         setSkipPrompt(skipMode === "manual" ? part : null);
@@ -234,7 +257,7 @@ export default function ExternalPlayer({
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [src, player?.events, progressKey, type, id, season, episode, autoStart, skipTimings, skipMode]);
+  }, [src, player?.events, progressKey, type, id, season, episode, autoStart, skipTimings, skipMode, requestSeek]);
 
   // A stalled tracked player can be skipped if it never reports playback.
   // Untracked embeds cannot reliably report whether the video is playing.
@@ -258,6 +281,7 @@ export default function ExternalPlayer({
 
   const onFrameLoad = () => {
     if (player?.events === "vidrift") {
+      frameRef.current?.contentWindow?.postMessage({ type: "vidrift:get-state" }, new URL(src).origin);
       const saved = storage.get("dlTime_" + progressKey) || 0;
       if (saved > 5) {
         frameRef.current?.contentWindow?.postMessage(
@@ -363,12 +387,22 @@ export default function ExternalPlayer({
         />
       )}
       {!src && !error && <div className="vp-center" role="status"><div className="spinner" /></div>}
+      {src && position && supportsRemoteSeek(player?.events) && (
+        <div className="external-seek-controls" role="group" aria-label={t("player.position")}>
+          {[-10, 10].map((delta) => {
+            const label = t(delta < 0 ? "player.back10" : "player.forward10");
+            const Icon = delta < 0 ? SkipBackIcon : SkipForwardIcon;
+            return <button key={delta} type="button" className="vp-btn" title={label} aria-label={label} onClick={() => {
+              holdProgressRef.current = false;
+              setProgressNotice(false);
+              requestSeek({ delta });
+            }}><Icon /></button>;
+          })}
+        </div>
+      )}
       {skipPrompt && src && skipTimings?.[skipPrompt] && (
         <button className="vp-skip" onClick={() => {
-          frameRef.current?.contentWindow?.postMessage(
-            { type: "SET_TIME", time: skipTimings[skipPrompt].endTime }, new URL(src).origin
-          );
-          setSkipPrompt(null);
+          if (requestSeek({ target: skipTimings[skipPrompt].endTime })) setSkipPrompt(null);
         }}>
           {t(skipPrompt === "intro" ? "player.skipIntro" : "player.skipOutro")}
         </button>
