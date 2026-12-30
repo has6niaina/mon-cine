@@ -93,7 +93,7 @@
       "restored": "✓ Backup restored: reloading…",
       "couldNotRead": "Could not read backup file.",
       "title": "Backup & Restore",
-      "description": "Export your watchlist, watch history, progress, and all settings to a JSON file. Import it later to restore everything. A backup made with the Streambert desktop app works too. Your TMDB token is never in the file.",
+      "description": "Export your watchlist, history, progress, and settings to a JSON file, or import a compatible backup. Your TMDB token is excluded.",
       "export": "⬆ Export Backup",
       "import": "⬇ Import Backup"
     },
@@ -248,7 +248,7 @@
         },
         "amoled": {
           "label": "AMOLED",
-          "description": "Very black :) (for OLED displays)"
+          "description": "True black for OLED displays"
         },
         "mocha": {
           "label": "Mocha",
@@ -260,7 +260,7 @@
         },
         "light": {
           "label": "Light",
-          "description": "Very white (basic light theme)"
+          "description": "Light colour scheme"
         },
         "custom": {
           "label": "Custom",
@@ -329,7 +329,7 @@
     "reload": "Reload App"
   },
   "setup": {
-    "intro": "Enter your <strong>free</strong> TMDB <strong>Read Access Token</strong> to get started.<br/>Go to <settingsLink>themoviedb.org → Settings → API</settingsLink> and copy the <em>API Read Access Token</em> (the long JWT, not the shorter API Key below).<br/><guideLink>Step-by-step guide on how to get that Token</guideLink>",
+    "intro": "Enter your <strong>free</strong> TMDB <strong>Read Access Token</strong> to get started.<br/>Go to <settingsLink>themoviedb.org → Settings → API</settingsLink> and copy the <em>API Read Access Token</em> (the long JWT, not the shorter API Key below).",
     "tokenPlaceholder": "Paste your TMDB Read Access Token (eyJ...)...",
     "checking": "Checking…",
     "letsGo": "Let's go",
@@ -563,12 +563,14 @@
     }
   },
   "about": {
-    "based": "Based on <repo>{{original}}</repo>, free software under GPL-3.0",
-    "modified": "Web version modified by {{by}} on {{date}}, based on <repo>{{original}} {{version}}</repo> by {{author}}.",
-    "changes": "changes made in this version",
-    "licence": "Free software under the <gpl>GNU GPL version 3</gpl>, with no warranty: you may use, change and share it under the same licence.",
+    "licence": "Licensed under <gpl>GNU GPL v3</gpl>, without warranty.",
     "source": "<src>Source code of this version</src>",
-    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Free films: <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> and <bl>Blender Foundation</bl> (CC BY). Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>."
+    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Free films: <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> and <bl>Blender Foundation</bl> (CC BY). Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>.",
+    "intro": "The first {{app}} release brings together film and series discovery, a personal library, and playback preferences in one web app.",
+    "contributions": "Mon Ciné contributions",
+    "notices": "Third-party credits and data sources",
+    "originalNotice": "Includes code from <repo>{{original}} {{version}}</repo> by {{author}}, distributed under GNU GPL v3.",
+    "setupCredit": "{{app}} · <src>Project source and license</src>"
   },
   "classics": {
     "title": "FREE FILMS",
@@ -759,5 +761,13 @@
     "only": "Playable now",
     "hint": "Only free films and your own videos",
     "none": "Nothing in this list can play right now."
+  },
+  "guide": {
+    "title": "Getting started",
+    "account": "<signup>Create a TMDB account</signup> or sign in to an existing one.",
+    "token": "Open <api>TMDB API settings</api>, request an API key if needed, then copy the <strong>API Read Access Token</strong> from the API page.",
+    "paste": "Paste the token into Mon Ciné and confirm. Use the long read access token, not the short API key.",
+    "explore": "Explore Home, save titles to your library, and adjust your preferences in Settings.",
+    "install": "Running Mon Ciné locally? See the <readme>installation guide</readme>."
   }
 }

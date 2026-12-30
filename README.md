@@ -1,65 +1,73 @@
 # Mon Ciné
 
-A web app for discovering films and series, keeping a watchlist, and playing
-available videos. Mon Ciné is a web adaptation of
-[Streambert](https://github.com/truelockmc/streambert) 2.7.0 by
-[truelockmc](https://github.com/truelockmc). See [NOTICE.md](NOTICE.md) for
-credits and modification details.
+**Version 1.0.0 · First Mon Ciné release**
+
+Mon Ciné is a web app for discovering films and series, organizing a personal watchlist, and keeping track of playback. It brings browsing, a personal library, and viewing preferences together in a responsive interface.
+
+## Interface
+
+![Mon Ciné settings showing the version, license and TMDB configuration](docs/screenshots/settings.jpg)
+
+The setup screen includes a built-in guide to getting a TMDB read access token.
+
+![Mon Ciné setup screen with the getting started guide expanded](docs/screenshots/setup.jpg)
 
 ## Features
 
-- Browse trends, search for titles, explore recommendations, cast, collections,
-  seasons, and episodes.
-- Watch official trailers and see legal viewing options from JustWatch via TMDB.
-- Play curated free films from Wikimedia Commons and Blender Foundation, or
-  explore public-domain results from the Internet Archive. Rights can vary by
-  country and edition.
-- Open available external players directly and switch sources from the player
-  menu. Availability and playback controls depend on the provider. See the
-  [external player guide](docs/external-players.md).
-- Configure KinoHub and HiAnime with a provider-supplied embed URL for each
-  title or episode. These links are saved in the current browser.
-- Play personal videos with subtitles. Files selected in My Videos stay on
-  your device.
-- Use **Ad-free** to prefer direct playback of curated free videos and personal
-  files. A file may already contain ads. If no direct source is available,
-  turn the option off to choose an external player.
-- Set intro times from the player menu. For series, times can be applied to an
-  episode or a season. Available anime timings come from AniSkip. The skip
-  button and automatic mode work in the built-in player and in Vidlove when it
-  reports playback time.
-- Save progress, resume playback, mark titles as watched, and use the 25%,
-  50%, 75%, and 100% progress buttons. External players vary in their ability
-  to seek. When seeking is unavailable, a manual mark is saved and automatic
-  updates pause until the player is reopened.
-- Use themes, keyboard and controller navigation, age limits, and English or
-  French. Back up and restore your browser data.
+- Browse films and series, search the catalog, and explore cast, collections, seasons, and episodes.
+- Save titles, review watch history, resume playback, and mark progress at 25%, 50%, 75%, or 100%.
+- Open a player from a title page and switch sources from the player menu. Availability and playback controls depend on the provider.
+- Set custom intro timings or use available anime timings. Automatic and manual skipping depend on the player reporting playback time.
+- Explore curated free films and see viewing availability from JustWatch through TMDB.
+- Play personal videos with subtitles. Selected files remain on your device.
+- Customize themes, language, home layout, age limits, and navigation preferences.
+- Export and restore a backup of your browser data.
 
-The app is static. Preferences and watch data are stored in your browser.
+KinoHub and HiAnime can be configured with a provider-supplied HTTPS embed URL for each title or episode. These links are saved in the current browser. See the [player guide](docs/external-players.md) for details.
 
-## Getting started
+## Installation
 
-Install [Node.js](https://nodejs.org) 20.19 or newer, then run
+### Requirements
+
+- Node.js 20.19 or newer
+- npm
+- A modern web browser
+
+Clone the project and start the development server.
 
 ~~~bash
+git clone https://github.com/has6niaina/mon-cine.git
+cd mon-cine
 npm install
 npm run dev
 ~~~
 
-Open the address printed in the terminal, usually http://localhost:5173.
+Open the local address printed in the terminal.
 
-### TMDB access token
+### TMDB setup
 
-1. Create an account at [TMDB](https://www.themoviedb.org/signup).
-2. Open [Settings → API](https://www.themoviedb.org/settings/api) and request
-   an API key for personal use.
-3. Copy the **API Read Access Token**, the long value beginning with eyJ.
-4. Paste it into Mon Ciné when prompted.
+A TMDB read access token is needed for the movie and series catalog.
 
-The token is stored in your browser. Do not commit it to the repository.
-Free Films and My Videos can be opened without a token.
+1. [Create a TMDB account](https://www.themoviedb.org/signup) or sign in.
+2. Open [TMDB API settings](https://www.themoviedb.org/settings/api) and request an API key if needed.
+3. Copy the **API Read Access Token** from the API settings page. Use the long token, not the shorter API key.
+4. Paste it into Mon Ciné and confirm.
 
-## Updating a local copy
+The same steps are available under **Getting started** on the setup screen and in **Settings → General**. The token is stored in the current browser and is excluded from exported backups. Free films and personal videos can be opened without a token.
+
+For more information, see the [TMDB getting started documentation](https://developer.themoviedb.org/docs/getting-started).
+
+## Development
+
+~~~bash
+npm test
+npm run build
+npm run preview
+~~~
+
+The production build is written to `dist/`. Mon Ciné is a static web app and uses relative asset paths, so the build can be deployed to a static host, including a GitHub Pages project path.
+
+To update a local checkout, save any local changes before running
 
 ~~~bash
 git pull
@@ -67,30 +75,18 @@ npm install
 npm run dev
 ~~~
 
-If you have local changes, save them before pulling.
+## Data and playback
 
-## Testing and publishing
+Preferences, watch history, and saved titles are stored in the browser. Clearing browser data can remove them. Use **Settings → Backup & Restore** to keep a copy.
 
-~~~bash
-npm test
-npm run build
-~~~
+External players vary in availability and may require interaction before playback. Some cannot report playback progress or support seeking. In those cases, use the manual progress controls. Check the terms and rights applicable to any media you use.
 
-The production site is generated in dist/. Publish that directory using your
-static hosting service. The build uses relative asset paths and can also be
-hosted under a GitHub Pages project path.
+## Credits and license
 
-## Credits
+Copyright © 2026 Hasina for the Mon Ciné contributions.
 
-Curated free films are listed in src/data/freeFilms.js. Open movies by
-[Blender Foundation](https://studio.blender.org/films/) are available under
-Creative Commons BY. Check each source page for its terms and applicable
-rights before sharing a film.
+Mon Ciné includes code from Streambert 2.7.0 by truelockmc. The original copyright and modification notices are preserved in [NOTICE.md](NOTICE.md). The project is distributed under the [GNU General Public License v3.0](LICENSE).
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
-Viewing availability is provided by [JustWatch](https://www.justwatch.com).
-Anime data comes from [AniList](https://anilist.co) and
-[AniSkip](https://aniskip.com). Fonts are Bebas Neue and DM Sans under the
-SIL Open Font License.
+Film and series information is provided by [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB. Viewing availability comes from [JustWatch](https://www.justwatch.com). Anime information and timings come from [AniList](https://anilist.co) and [AniSkip](https://aniskip.com).
 
-The project is distributed under [GPL-3.0](LICENSE).
+Curated free films include material from [Wikimedia Commons](https://commons.wikimedia.org), [Internet Archive](https://archive.org), and [Blender Foundation](https://studio.blender.org/films/). Rights vary by title and location. Blender Foundation open movies are available under Creative Commons BY. Fonts are Bebas Neue and DM Sans under the SIL Open Font License.

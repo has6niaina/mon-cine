@@ -3140,6 +3140,44 @@ kbd {
     text-decoration: underline;
 }
 
+.about-notices {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.about-notices summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.about-notices[open] summary {
+    margin-bottom: 10px;
+}
+
+.getting-started-guide {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.getting-started-guide summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.getting-started-guide ol {
+    padding-left: 22px;
+    margin: 10px 0;
+}
+
 /* ── Messages in the corner ──────────────────────────────────────────────── */
 .notice-pill,
 .episode-check {

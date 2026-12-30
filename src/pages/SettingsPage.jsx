@@ -5,7 +5,6 @@ import {
   APP_NAME,
   APP_VERSION,
   MODIFIED_BY,
-  MODIFIED_DATE,
   MODIFIED_YEAR,
   ORIGINAL_AUTHOR,
   ORIGINAL_NAME,
@@ -34,6 +33,7 @@ import {
 import { SUBTITLE_LANGUAGES } from "../utils/subtitles";
 import { RATING_COUNTRIES } from "../utils/ageRating";
 import { WarningIcon } from "../components/Icons";
+import GettingStartedGuide from "../components/GettingStartedGuide";
 import {
   HOME_ROWS,
   loadHomeLayout,
@@ -558,34 +558,18 @@ function CleanRow({
 // ── About: licence and credits ────────────────────────────────────────────────
 // The GPL asks for these notices: keep the original author's credit.
 function AboutSection() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const link = (href) => (
     <a className="about-link" href={href} target="_blank" rel="noreferrer" />
   );
-  const [y, m, d] = MODIFIED_DATE.split("-").map(Number);
   return (
     <div className="about-box">
       <div className="settings-section-title">
         {APP_NAME} {APP_VERSION}
       </div>
+      <p>{t("about.intro", { app: APP_NAME })}</p>
       <p>
-        <Trans
-          i18nKey="about.modified"
-          values={{
-            original: ORIGINAL_NAME,
-            version: ORIGINAL_VERSION,
-            author: ORIGINAL_AUTHOR,
-            by: MODIFIED_BY,
-            date: new Date(y, m - 1, d).toLocaleDateString(i18n.language, {
-              dateStyle: "long",
-            }),
-          }}
-          components={{ repo: link(ORIGINAL_REPO) }}
-        />
-      </p>
-      <p>
-        © {ORIGINAL_AUTHOR} — {ORIGINAL_NAME}
-        <br />© {MODIFIED_YEAR} {MODIFIED_BY} — {t("about.changes")}
+        © {MODIFIED_YEAR} {MODIFIED_BY} — {t("about.contributions")}
       </p>
       <p>
         <Trans
@@ -594,24 +578,33 @@ function AboutSection() {
             gpl: link("https://www.gnu.org/licenses/gpl-3.0.html"),
           }}
         />{" "}
-        {SOURCE_URL && (
-          <Trans i18nKey="about.source" components={{ src: link(SOURCE_URL) }} />
-        )}
+        {SOURCE_URL && <Trans i18nKey="about.source" components={{ src: link(SOURCE_URL) }} />}
       </p>
-      <p>
-        <Trans
-          i18nKey="about.data"
-          components={{
-            tmdb: link("https://www.themoviedb.org"),
-            jw: link("https://www.justwatch.com"),
-            ia: link("https://archive.org"),
-            wc: link("https://commons.wikimedia.org"),
-            bl: link("https://studio.blender.org/films/"),
-            anilist: link("https://anilist.co"),
-            aniskip: link("https://aniskip.com"),
-          }}
-        />
-      </p>
+      <details className="about-notices">
+        <summary>{t("about.notices")}</summary>
+        <p>
+          <Trans
+            i18nKey="about.originalNotice"
+            values={{ original: ORIGINAL_NAME, version: ORIGINAL_VERSION, author: ORIGINAL_AUTHOR }}
+            components={{ repo: link(ORIGINAL_REPO) }}
+          />
+        </p>
+        <p>© {ORIGINAL_AUTHOR} — {ORIGINAL_NAME}</p>
+        <p>
+          <Trans
+            i18nKey="about.data"
+            components={{
+              tmdb: link("https://www.themoviedb.org"),
+              jw: link("https://www.justwatch.com"),
+              ia: link("https://archive.org"),
+              wc: link("https://commons.wikimedia.org"),
+              bl: link("https://studio.blender.org/films/"),
+              anilist: link("https://anilist.co"),
+              aniskip: link("https://aniskip.com"),
+            }}
+          />
+        </p>
+      </details>
     </div>
   );
 }
@@ -2979,6 +2972,7 @@ export default function SettingsPage({
                 {t("settings.general.changeToken")}
               </button>
             </div>
+            <GettingStartedGuide />
           </div>
 
           <Divider />

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation, Trans } from "react-i18next";
-import { APP_NAME, ORIGINAL_NAME, ORIGINAL_REPO } from "../config";
+import { APP_NAME, SOURCE_URL } from "../config";
 import { AppLogo, PlayIcon } from "./Icons";
+import GettingStartedGuide from "./GettingStartedGuide";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
@@ -100,12 +101,10 @@ export default function SetupScreen({ onSave, onSkip }) {
               em: <em />,
               br: <br />,
               settingsLink: <Link href="https://www.themoviedb.org/settings/api" />,
-              guideLink: (
-                <Link href="https://developer.themoviedb.org/docs/getting-started" />
-              ),
             }}
           />
         </p>
+        <GettingStartedGuide />
         <input
           className={`apikey-input${error ? " apikey-input-error" : ""}`}
           placeholder={t("setup.tokenPlaceholder")}
@@ -190,9 +189,9 @@ export default function SetupScreen({ onSave, onSkip }) {
         )}
         <p className="apikey-credit">
           <Trans
-            i18nKey="about.based"
-            values={{ original: ORIGINAL_NAME }}
-            components={{ repo: <Link href={ORIGINAL_REPO} /> }}
+            i18nKey="about.setupCredit"
+            values={{ app: APP_NAME }}
+            components={{ src: <Link href={SOURCE_URL} /> }}
           />
         </p>
       </div>

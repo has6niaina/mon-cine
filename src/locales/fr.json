@@ -35,7 +35,7 @@
   "settings": {
     "uiLanguage": {
       "title": "Langue de l'interface",
-      "description": "Langue des menus et des boutons. Elle est séparée de la langue des fiches, plus bas, qui concerne les titres et les résumés venant de TMDB.",
+      "description": "Langue des menus et des boutons. La langue des fiches se règle séparément.",
       "system": "Langue du navigateur"
     },
     "ageLimit": {
@@ -93,7 +93,7 @@
       "restored": "✓ Sauvegarde restaurée, rechargement…",
       "couldNotRead": "Impossible de lire ce fichier.",
       "title": "Sauvegarde et restauration",
-      "description": "Exporte ta liste, ton historique, ta progression et tes réglages dans un fichier JSON, puis importe-le pour tout retrouver. Une sauvegarde faite avec l'application de bureau Streambert fonctionne aussi. Ton jeton TMDB n'est jamais dans le fichier.",
+      "description": "Exportez votre liste, votre historique, votre progression et vos réglages dans un fichier JSON, ou importez une sauvegarde compatible. Le jeton TMDB est exclu.",
       "export": "⬆ Exporter",
       "import": "⬇ Importer"
     },
@@ -137,7 +137,7 @@
       },
       "subtitles": {
         "title": "Sous-titres",
-        "subtitle": "Sous-titres de tes propres fichiers vidéo"
+        "subtitle": "Sous-titres des vidéos personnelles"
       },
       "notifications": {
         "title": "Notifications",
@@ -149,7 +149,7 @@
       },
       "library": {
         "title": "Bibliothèque",
-        "subtitle": "Ordre de ta liste et historique"
+        "subtitle": "Tri de la liste et préférences d’historique"
       },
       "backup": {
         "title": "Sauvegarde et restauration",
@@ -168,16 +168,16 @@
     },
     "tmdbLanguage": {
       "title": "Langue des fiches",
-      "description": "Langue des titres, résumés et autres informations venant de TMDB. La changer vide le cache pour charger tout de suite les nouveaux textes.",
+      "description": "Langue des titres, résumés et informations fournis par TMDB. La modification actualise le cache des fiches.",
       "savedCleared": "✓ Enregistré, cache vidé"
     },
     "watchCountry": {
       "title": "Où regarder : pays",
-      "description": "Chaque fiche indique les services légaux qui proposent le titre dans ce pays."
+      "description": "Les fiches indiquent les services de visionnage disponibles dans le pays sélectionné."
     },
     "content": {
       "ageTitle": "Limite d'âge et contrôle parental",
-      "ageDescription": "Choisis un âge maximum. Les titres au-dessus restent visibles, mais <strong>tu ne pourras pas les lire.</strong> Choisis <em>Aucune limite</em> pour désactiver cette option.",
+      "ageDescription": "Les titres au-dessus de la limite restent visibles, mais <strong>leur lecture est bloquée.</strong> Sélectionnez <em>Aucune limite</em> pour désactiver cette restriction.",
       "ratingCountry": "Pays de la classification",
       "maxAge": "Âge maximum autorisé"
     },
@@ -186,17 +186,17 @@
       "thresholdDesc": "Un film ou un épisode est marqué <ok>Vu ✓</ok> quand il reste ce temps ou moins. Entre 1 et 300 secondes.",
       "seconds": "secondes",
       "autoplayTitle": "Enchaîner les épisodes",
-      "autoplayDesc": "Ce qui se passe quand un épisode de tes fichiers se termine et que le suivant est aussi dans tes vidéos.",
+      "autoplayDesc": "Définit le comportement lorsque le prochain épisode est disponible dans vos vidéos.",
       "enableAutoplay": "Lancer l'épisode suivant",
-      "enableAutoplayDesc": "L'épisode suivant démarre tout seul à la fin de celui en cours.",
+      "enableAutoplayDesc": "Lance automatiquement le prochain épisode à la fin de la lecture.",
       "countdown": "Durée du compte à rebours",
-      "countdownDesc": "Nombre de secondes avant l'épisode suivant. Mets 0 pour afficher seulement les boutons, sans lancement automatique.",
+      "countdownDesc": "Délai avant le prochain épisode. La valeur 0 affiche les commandes sans lancer automatiquement la lecture.",
       "overlayPosition": "Position de l'encart",
       "overlayDesc": "Côté du lecteur où s'affiche l'épisode suivant.",
       "left": "À gauche",
       "right": "À droite",
       "introTitle": "Passer les génériques",
-      "introDesc": "Affiche un bouton ou passe automatiquement les génériques lorsque leurs horaires sont connus. Les horaires d’anime viennent d’<hl>AniSkip</hl>. Tu peux aussi définir les horaires dans le menu du lecteur.",
+      "introDesc": "Affiche un bouton ou passe automatiquement les génériques lorsque leurs horaires sont disponibles. Les horaires des animés proviennent d’<hl>AniSkip</hl>. Les horaires personnalisés se règlent dans le menu du lecteur.",
       "introOff": "Désactivé",
       "introOffDesc": "Les génériques ne sont pas passés.",
       "introAuto": "Automatique",
@@ -206,12 +206,12 @@
     },
     "subtitles": {
       "title": "Sous-titres de mes vidéos",
-      "description": "Les fichiers de sous-titres (.srt, .vtt) placés à côté de tes vidéos sont trouvés tout seuls quand tu ajoutes un dossier. Choisis la langue à activer au démarrage d'une vidéo.",
+      "description": "Les fichiers .srt et .vtt associés à vos vidéos sont détectés lors de l’ajout d’un dossier. Sélectionnez la langue à activer au démarrage.",
       "off": "Aucun par défaut"
     },
     "notifications": {
       "title": "Nouveaux épisodes",
-      "description": "Sois prévenu quand une série de ta liste a un nouvel épisode.",
+      "description": "Recevez une notification lorsqu’une série enregistrée propose un nouvel épisode.",
       "episodeLabel": "Chercher les nouveaux épisodes à l'ouverture",
       "episodeDesc": "À l'ouverture, vérifie si un épisode est sorti pour chaque série enregistrée depuis la dernière fois, et te prévient.",
       "allow": "Autoriser les notifications du navigateur",
@@ -231,12 +231,12 @@
       "progressConfirmDesc": "Tout l'historique, la progression et les titres marqués comme vus seront supprimés pour toujours.",
       "progressConfirmBtn": "Oui, tout effacer",
       "videosTitle": "Vider ma liste de vidéos",
-      "videosDesc": "Oublie les fichiers et dossiers ajoutés dans Mes vidéos. Les fichiers sur ton ordinateur ne sont pas supprimés.",
+      "videosDesc": "Retire les fichiers et dossiers de la liste Mes vidéos sans supprimer les fichiers de l’ordinateur.",
       "videosBtn": "Vider la liste",
       "videosDone": "✓ Liste vidée",
       "resetApp": "Réinitialiser",
       "irreversible": "Définitif",
-      "resetDesc": "Remet {{app}} dans son état de départ : réglages, jeton, bibliothèque, historique, progression, liste de vidéos et cache sont effacés. Tes fichiers vidéo ne sont pas touchés."
+      "resetDesc": "Réinitialise {{app}} en supprimant les réglages, le jeton, la bibliothèque, l’historique, la progression, la liste de vidéos et le cache. Les fichiers vidéo sont conservés."
     },
     "appearance": {
       "title": "Apparence",
@@ -299,7 +299,7 @@
       "reduceAnim": "Réduire les animations",
       "reduceAnimDesc": "Désactive les transitions et les effets de survol.",
       "controller": "Manette",
-      "controllerDesc": "Navigue avec la croix ou le stick, A pour choisir, B pour revenir. Dans le lecteur : A lecture/pause, croix pour avancer et régler le volume, LB/RB ±15 s, Y plein écran, B quitter."
+      "controllerDesc": "Naviguez avec la croix ou le stick. A sélectionne et B revient en arrière. Dans le lecteur, A commande la lecture, la croix règle la position et le volume, LB/RB décalent de 15 s et Y active le plein écran."
     },
     "library": {
       "title": "Bibliothèque et vie privée",
@@ -307,15 +307,15 @@
       "sortTitle": "Titre A-Z",
       "sortRating": "Mieux notés",
       "sortYear": "Plus récents",
-      "sortOrder": "Ordre de ma liste",
-      "sortOrderDesc": "Comment sont classés les titres enregistrés. « Ordre personnalisé » garde l'ordre que tu fais en glissant les affiches.",
+      "sortOrder": "Ordre de la liste",
+      "sortOrderDesc": "Définit le classement des titres enregistrés. « Ordre personnalisé » conserve l’ordre choisi par glisser-déposer.",
       "recordHistory": "Enregistrer l'historique",
       "recordHistoryDesc": "Si c'est désactivé, rien de ce que tu regardes n'est ajouté à l'historique ni à « Reprendre la lecture ».",
       "historyDisabled": "⚠ L'historique est désactivé. « Reprendre la lecture » ne se remplira plus."
     },
     "startPage": {
       "title": "Page de démarrage",
-      "description": "Choisis la page qui s'ouvre au lancement de {{app}}.",
+      "description": "Sélectionnez la page affichée au démarrage de {{app}}.",
       "home": "🏠  Accueil",
       "history": "🕐  Bibliothèque et historique",
       "classics": "🎞  Films gratuits",
@@ -329,7 +329,7 @@
     "reload": "Recharger"
   },
   "setup": {
-    "intro": "Pour commencer, entre ton <strong>jeton d'accès en lecture</strong> TMDB. Il est <strong>gratuit</strong>.<br/>Va sur <settingsLink>themoviedb.org → Paramètres → API</settingsLink> et copie le <em>jeton d'accès en lecture à l'API</em> (le long texte, pas la clé courte).<br/><guideLink>Guide pour obtenir ce jeton (en anglais)</guideLink>",
+    "intro": "Pour commencer, entre ton <strong>jeton d'accès en lecture</strong> TMDB. Il est <strong>gratuit</strong>.<br/>Va sur <settingsLink>themoviedb.org → Paramètres → API</settingsLink> et copie le <em>jeton d'accès en lecture à l'API</em> (le long texte, pas la clé courte).",
     "tokenPlaceholder": "Colle ton jeton TMDB (eyJ…)",
     "checking": "Vérification…",
     "letsGo": "C'est parti",
@@ -563,12 +563,14 @@
     }
   },
   "about": {
-    "based": "Basé sur <repo>{{original}}</repo>, logiciel libre sous licence GPL-3.0",
-    "modified": "Version web modifiée par {{by}} le {{date}}, d'après <repo>{{original}} {{version}}</repo> de {{author}}.",
-    "changes": "modifications de cette version",
-    "licence": "Logiciel libre sous <gpl>licence GNU GPL version 3</gpl>, sans garantie : tu peux l'utiliser, le modifier et le partager sous la même licence.",
+    "licence": "Distribué sous <gpl>GNU GPL v3</gpl>, sans garantie.",
     "source": "<src>Code source de cette version</src>",
-    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films gratuits : <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> et <bl>Blender Foundation</bl> (CC BY). Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>."
+    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films gratuits : <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> et <bl>Blender Foundation</bl> (CC BY). Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>.",
+    "intro": "La première version de {{app}} réunit la découverte de films et de séries, une bibliothèque personnelle et les préférences de lecture dans une application web.",
+    "contributions": "contributions à Mon Ciné",
+    "notices": "Crédits et sources de données",
+    "originalNotice": "Cette application comprend du code de <repo>{{original}} {{version}}</repo> par {{author}}, distribué sous GNU GPL v3.",
+    "setupCredit": "{{app}} · <src>Code source et licence du projet</src>"
   },
   "classics": {
     "title": "FILMS GRATUITS",
@@ -759,5 +761,13 @@
     "only": "Lisibles maintenant",
     "hint": "Seulement les films gratuits et tes propres vidéos",
     "none": "Aucun titre lisible tout de suite dans cette liste."
+  },
+  "guide": {
+    "title": "Guide de démarrage",
+    "account": "<signup>Créez un compte TMDB</signup> ou connectez-vous à votre compte.",
+    "token": "Ouvrez les <api>paramètres API de TMDB</api>, demandez une clé si nécessaire, puis copiez le <strong>jeton d’accès en lecture</strong> de la page API.",
+    "paste": "Collez le jeton dans Mon Ciné et validez. Utilisez le long jeton de lecture, distinct de la clé API courte.",
+    "explore": "Explorez l’accueil, ajoutez des titres à votre bibliothèque et personnalisez vos préférences dans les réglages.",
+    "install": "Pour lancer Mon Ciné sur votre ordinateur, consultez le <readme>guide d’installation</readme>."
   }
 }

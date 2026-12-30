@@ -1,6 +1,6 @@
 {
   "name": "mon-cine",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -21,7 +21,7 @@
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
   },
-  "description": "A web adaptation of Streambert for discovering and tracking films and series",
+  "description": "A web app for discovering films and series and managing a personal watchlist",
   "contributors": [
     "truelockmc (Streambert, original work)",
     "Hasina (web version, 2026)"
