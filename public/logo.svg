@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb547"/>
+      <stop offset="1" stop-color="#e5383b"/>
+    </linearGradient>
+  </defs>
+  <!-- A house whose door is a cinema screen -->
+  <path d="M32 5 L59 28 V54 a5 5 0 0 1-5 5 H10 a5 5 0 0 1-5-5 V28 Z" fill="url(#g)"/>
+  <rect x="14" y="30" width="36" height="21" rx="3" fill="#14110f"/>
+  <path d="M28 34.5 L39 40.5 L28 46.5 Z" fill="#ffd9a0"/>
+</svg>

@@ -1,0 +1,689 @@
+{
+  "common": {
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "movie": "Film",
+    "series": "Série"
+  },
+  "sidebar": {
+    "back": "Retour (Ctrl+Z)",
+    "search": "Rechercher (Ctrl+F)",
+    "home": "Accueil",
+    "library": "Bibliothèque et historique",
+    "classics": "Classiques",
+    "videos": "Mes vidéos",
+    "remove": "Retirer",
+    "help": "Aide et raccourcis (?)",
+    "settings": "Réglages"
+  },
+  "library": {
+    "title": "Ma bibliothèque",
+    "subtitle": "Historique, progression et titres enregistrés",
+    "continueWatching": "Reprendre la lecture",
+    "watchlist": "Ma liste ({{count}})",
+    "watchHistory": "Historique",
+    "removeFromHistory": "Retirer de l'historique",
+    "emptyTitle": "Rien pour le moment",
+    "emptyText": "Regarde un film ou une série et ton historique apparaîtra ici.",
+    "sort": {
+      "manual": "Ordre personnalisé",
+      "title": "A-Z",
+      "rating": "Mieux notés",
+      "year": "Plus récents"
+    }
+  },
+  "settings": {
+    "uiLanguage": {
+      "title": "Langue de l'interface",
+      "description": "Langue des menus et des boutons. Elle est séparée de la langue des fiches, plus bas, qui concerne les titres et les résumés venant de TMDB.",
+      "system": "Langue du navigateur"
+    },
+    "ageLimit": {
+      "none": "Aucune limite",
+      "a0": "0 — Tous publics (G / FSK 0)",
+      "a7": "7 — En famille (PG / FSK 6)",
+      "a12": "12 — À partir de 12 ans",
+      "a13": "13 — PG-13 et équivalents",
+      "a15": "15 — À partir de 15 ans",
+      "a16": "16 — FSK 16 et équivalents",
+      "a17": "17 — R / 17+ et équivalents",
+      "a18": "18 — Adultes seulement (NC-17 / FSK 18)"
+    },
+    "reset": {
+      "title": "RÉINITIALISER L'APPLICATION ?",
+      "description": "Tous tes réglages, ton historique, tes titres enregistrés, ta progression, ta liste de vidéos et les données en cache seront supprimés pour toujours. Tes fichiers vidéo ne seront <hl>pas</hl> supprimés.",
+      "confirm": "Oui, tout réinitialiser"
+    },
+    "common": {
+      "cannotBeUndone": "Cette action est définitive.",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "doneStatus": "✓ Terminé",
+      "somethingWrong": "Un problème est survenu",
+      "working": "En cours…",
+      "savedCheck": "✓ Enregistré",
+      "save": "Enregistrer"
+    },
+    "homeLayout": {
+      "title": "Page d'accueil",
+      "description": "Choisis les rangées affichées sur l'accueil et fais-les glisser pour changer leur ordre. La grande bannière reste toujours en haut.",
+      "rowStyle": "Style des rangées",
+      "carousel": "Carrousel",
+      "carouselDesc": "Défilement avec une affiche mise en avant",
+      "grid": "⊞ Grille",
+      "gridDesc": "Tous les titres dans une grille compacte",
+      "hideRow": "Masquer la rangée",
+      "showRow": "Afficher la rangée",
+      "save": "Enregistrer"
+    },
+    "backup": {
+      "onStart": "À chaque ouverture",
+      "daily": "Tous les jours",
+      "weekly": "Toutes les semaines",
+      "monthly": "Tous les mois",
+      "scheduled": "Sauvegardes automatiques",
+      "scheduledDesc": "Enregistre régulièrement un fichier de sauvegarde, quand l'application est ouverte",
+      "folder": "Dossier des sauvegardes",
+      "browse": "Choisir un dossier…",
+      "noFolder": "Aucun dossier choisi : l'application te proposera d'enregistrer le fichier toi-même.",
+      "noFolderSupport": "Ce navigateur ne peut pas écrire seul dans un dossier. Quand une sauvegarde est prévue, un message te permet d'enregistrer le fichier en un clic.",
+      "frequency": "Fréquence",
+      "keepLast": "Nombre de sauvegardes à garder",
+      "invalidFile": "Ce fichier n'est pas une sauvegarde valide.",
+      "restored": "✓ Sauvegarde restaurée, rechargement…",
+      "couldNotRead": "Impossible de lire ce fichier.",
+      "title": "Sauvegarde et restauration",
+      "description": "Exporte ta liste, ton historique, ta progression et tes réglages dans un fichier JSON, puis importe-le pour tout retrouver. Une sauvegarde faite avec l'application de bureau Streambert fonctionne aussi. Ton jeton TMDB n'est jamais dans le fichier.",
+      "export": "⬆ Exporter",
+      "import": "⬇ Importer"
+    },
+    "page": {
+      "title": "RÉGLAGES",
+      "subtitle": "Préférences de {{app}}"
+    },
+    "nav": {
+      "updates": "Général",
+      "content": "Limite d'âge",
+      "playback": "Lecture",
+      "subtitles": "Sous-titres",
+      "notifications": "Notifications",
+      "interface": "Interface",
+      "library": "Bibliothèque",
+      "backup": "Sauvegarde",
+      "storage": "Stockage et données"
+    },
+    "topBar": {
+      "searchPlaceholder": "Rechercher sur cette page…",
+      "noResults": "Aucun résultat",
+      "previousMatch": "Résultat précédent (Maj+Entrée)",
+      "nextMatch": "Résultat suivant (Entrée)",
+      "clearSearch": "Effacer la recherche",
+      "close": "Fermer (Échap)",
+      "searchSettings": "Chercher un réglage…",
+      "jumpToSection": "Aller à une section"
+    },
+    "groups": {
+      "general": {
+        "title": "Général",
+        "subtitle": "À propos, jeton TMDB, langues et pays"
+      },
+      "content": {
+        "title": "Contenu",
+        "subtitle": "Contrôle parental et limite d'âge"
+      },
+      "playback": {
+        "title": "Lecture",
+        "subtitle": "Titres vus, épisode suivant et génériques"
+      },
+      "subtitles": {
+        "title": "Sous-titres",
+        "subtitle": "Sous-titres de tes propres fichiers vidéo"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "subtitle": "Nouveaux épisodes des séries enregistrées"
+      },
+      "interface": {
+        "title": "Interface",
+        "subtitle": "Accueil, page de démarrage, apparence et affichage"
+      },
+      "library": {
+        "title": "Bibliothèque",
+        "subtitle": "Ordre de ta liste et historique"
+      },
+      "backup": {
+        "title": "Sauvegarde et restauration",
+        "subtitle": "Exporte tes données ou restaure une sauvegarde"
+      },
+      "storage": {
+        "title": "Stockage et données",
+        "subtitle": "Vider le cache, la progression ou la liste de vidéos, ou tout réinitialiser"
+      }
+    },
+    "general": {
+      "tmdbTitle": "Jeton d'accès TMDB",
+      "tmdbDesc": "Sert à charger les fiches, affiches, notes et acteurs depuis The Movie Database. Il reste dans ce navigateur.",
+      "notSet": "(non renseigné)",
+      "changeToken": "Changer le jeton"
+    },
+    "tmdbLanguage": {
+      "title": "Langue des fiches",
+      "description": "Langue des titres, résumés et autres informations venant de TMDB. La changer vide le cache pour charger tout de suite les nouveaux textes.",
+      "savedCleared": "✓ Enregistré, cache vidé"
+    },
+    "watchCountry": {
+      "title": "Où regarder : pays",
+      "description": "Chaque fiche indique les services légaux qui proposent le titre dans ce pays."
+    },
+    "content": {
+      "ageTitle": "Limite d'âge et contrôle parental",
+      "ageDescription": "Choisis un âge maximum. Les titres au-dessus restent visibles, mais <strong>tu ne pourras pas les lire.</strong> Choisis <em>Aucune limite</em> pour désactiver cette option.",
+      "ratingCountry": "Pays de la classification",
+      "maxAge": "Âge maximum autorisé"
+    },
+    "playback": {
+      "thresholdTitle": "Marquer comme vu automatiquement",
+      "thresholdDesc": "Un film ou un épisode est marqué <ok>Vu ✓</ok> quand il reste ce temps ou moins. Entre 1 et 300 secondes.",
+      "seconds": "secondes",
+      "autoplayTitle": "Enchaîner les épisodes",
+      "autoplayDesc": "Ce qui se passe quand un épisode de tes fichiers se termine et que le suivant est aussi dans tes vidéos.",
+      "enableAutoplay": "Lancer l'épisode suivant",
+      "enableAutoplayDesc": "L'épisode suivant démarre tout seul à la fin de celui en cours.",
+      "countdown": "Durée du compte à rebours",
+      "countdownDesc": "Nombre de secondes avant l'épisode suivant. Mets 0 pour afficher seulement les boutons, sans lancement automatique.",
+      "overlayPosition": "Position de l'encart",
+      "overlayDesc": "Côté du lecteur où s'affiche l'épisode suivant.",
+      "left": "À gauche",
+      "right": "À droite",
+      "introTitle": "Passer les génériques d'anime",
+      "introDesc": "Utilise <hl>AniSkip</hl> pour repérer et passer les génériques de début et de fin. Fonctionne pour les épisodes d'anime lus depuis tes fichiers.",
+      "introOff": "Désactivé",
+      "introOffDesc": "Les génériques ne sont pas passés.",
+      "introAuto": "Automatique",
+      "introAutoDesc": "Passe le générique dès qu'il commence.",
+      "introManual": "Avec un bouton",
+      "introManualDesc": "Affiche un bouton « Passer l'intro » en bas du lecteur."
+    },
+    "subtitles": {
+      "title": "Sous-titres de mes vidéos",
+      "description": "Les fichiers de sous-titres (.srt, .vtt) placés à côté de tes vidéos sont trouvés tout seuls quand tu ajoutes un dossier. Choisis la langue à activer au démarrage d'une vidéo.",
+      "off": "Aucun par défaut"
+    },
+    "notifications": {
+      "title": "Nouveaux épisodes",
+      "description": "Sois prévenu quand une série de ta liste a un nouvel épisode.",
+      "episodeLabel": "Chercher les nouveaux épisodes à l'ouverture",
+      "episodeDesc": "À l'ouverture, vérifie si un épisode est sorti pour chaque série enregistrée depuis la dernière fois, et te prévient.",
+      "allow": "Autoriser les notifications du navigateur",
+      "granted": "✓ Les notifications du navigateur sont autorisées.",
+      "denied": "Les notifications sont bloquées dans ce navigateur. Le message s'affichera quand même dans l'application."
+    },
+    "storage": {
+      "clearCacheTitle": "Vider le cache",
+      "clearCacheDesc": "Supprime les données qui peuvent être rechargées (tendances, classifications, AniList). Tes données et tes réglages ne changent pas.",
+      "clearCacheBtn": "Vider le cache",
+      "cacheCleared": "✓ Cache vidé",
+      "progressTitle": "Effacer la progression",
+      "progressDesc": "Efface tout l'historique, la progression et les titres marqués comme vus.",
+      "clearProgress": "Effacer",
+      "watchDataCleared": "✓ Progression effacée",
+      "progressConfirmTitle": "EFFACER LA PROGRESSION ?",
+      "progressConfirmDesc": "Tout l'historique, la progression et les titres marqués comme vus seront supprimés pour toujours.",
+      "progressConfirmBtn": "Oui, tout effacer",
+      "videosTitle": "Vider ma liste de vidéos",
+      "videosDesc": "Oublie les fichiers et dossiers ajoutés dans Mes vidéos. Les fichiers sur ton ordinateur ne sont pas supprimés.",
+      "videosBtn": "Vider la liste",
+      "videosDone": "✓ Liste vidée",
+      "resetApp": "Réinitialiser",
+      "irreversible": "Définitif",
+      "resetDesc": "Remet {{app}} dans son état de départ : réglages, jeton, bibliothèque, historique, progression, liste de vidéos et cache sont effacés. Tes fichiers vidéo ne sont pas touchés."
+    },
+    "appearance": {
+      "title": "Apparence",
+      "theme": "Thème",
+      "themes": {
+        "dark": {
+          "label": "Sombre",
+          "description": "Thème sombre par défaut"
+        },
+        "amoled": {
+          "label": "AMOLED",
+          "description": "Noir complet, pour les écrans OLED"
+        },
+        "mocha": {
+          "label": "Moka",
+          "description": "Tons bruns et chauds"
+        },
+        "slate": {
+          "label": "Ardoise",
+          "description": "Tons bleu-gris et froids"
+        },
+        "light": {
+          "label": "Clair",
+          "description": "Thème clair tout simple"
+        },
+        "custom": {
+          "label": "Personnalisé",
+          "description": "Tes propres couleurs"
+        }
+      },
+      "accents": {
+        "red": "Rouge",
+        "blue": "Bleu",
+        "purple": "Violet",
+        "green": "Vert",
+        "orange": "Orange",
+        "pink": "Rose"
+      },
+      "hideCustom": "▲ Masquer les couleurs",
+      "editCustom": "▼ Modifier les couleurs",
+      "resetDefaults": "Couleurs par défaut",
+      "varBg": "Fond",
+      "varSurface": "Surface",
+      "varSurface2": "Surface 2",
+      "varSurface3": "Surface 3",
+      "varBorder": "Bordure",
+      "varText": "Texte",
+      "varText2": "Texte 2",
+      "varText3": "Texte 3",
+      "accentColour": "Couleur d'accent",
+      "accentApplied": "{{colour}} : boutons, éléments en avant et indicateurs.",
+      "accentInPlayer": "Utiliser la couleur d'accent dans le lecteur",
+      "accentInPlayerDesc": "Colore la barre de progression et les boutons du lecteur.",
+      "fontSize": "Taille du texte",
+      "fontSmall": "Petite",
+      "fontNormal": "Normale",
+      "fontLarge": "Grande",
+      "compact": "Grille compacte",
+      "compactDesc": "Affiches plus petites, pour voir plus de titres par ligne.",
+      "reduceAnim": "Réduire les animations",
+      "reduceAnimDesc": "Désactive les transitions et les effets de survol.",
+      "controller": "Manette",
+      "controllerDesc": "Navigue avec la croix ou le stick, A pour choisir, B pour revenir. Dans le lecteur : A lecture/pause, croix pour avancer et régler le volume, LB/RB ±15 s, Y plein écran, B quitter."
+    },
+    "library": {
+      "title": "Bibliothèque et vie privée",
+      "sortManual": "Ordre personnalisé",
+      "sortTitle": "Titre A-Z",
+      "sortRating": "Mieux notés",
+      "sortYear": "Plus récents",
+      "sortOrder": "Ordre de ma liste",
+      "sortOrderDesc": "Comment sont classés les titres enregistrés. « Ordre personnalisé » garde l'ordre que tu fais en glissant les affiches.",
+      "recordHistory": "Enregistrer l'historique",
+      "recordHistoryDesc": "Si c'est désactivé, rien de ce que tu regardes n'est ajouté à l'historique ni à « Reprendre la lecture ».",
+      "historyDisabled": "⚠ L'historique est désactivé. « Reprendre la lecture » ne se remplira plus."
+    },
+    "startPage": {
+      "title": "Page de démarrage",
+      "description": "Choisis la page qui s'ouvre au lancement de {{app}}.",
+      "home": "🏠  Accueil",
+      "history": "🕐  Bibliothèque et historique",
+      "classics": "🎞  Classiques",
+      "videos": "📁  Mes vidéos"
+    }
+  },
+  "errorBoundary": {
+    "title": "UN PROBLÈME EST SURVENU",
+    "message": "Une erreur inattendue s'est produite. Tes données sont intactes, tu peux recharger l'application.",
+    "tryAgain": "Réessayer",
+    "reload": "Recharger"
+  },
+  "setup": {
+    "intro": "Pour commencer, entre ton <strong>jeton d'accès en lecture</strong> TMDB. Il est <strong>gratuit</strong>.<br/>Va sur <settingsLink>themoviedb.org → Paramètres → API</settingsLink> et copie le <em>jeton d'accès en lecture à l'API</em> (le long texte, pas la clé courte).<br/><guideLink>Guide pour obtenir ce jeton (en anglais)</guideLink>",
+    "tokenPlaceholder": "Colle ton jeton TMDB (eyJ…)",
+    "checking": "Vérification…",
+    "letsGo": "C'est parti",
+    "skip": "Passer pour l'instant",
+    "errors": {
+      "invalidToken": {
+        "title": "Jeton invalide",
+        "body": "TMDB a refusé ce jeton (401). Vérifie que tu as copié le long jeton d'accès en lecture, pas la clé API courte."
+      },
+      "forbidden": {
+        "title": "Accès refusé",
+        "body": "TMDB a répondu 403. Ton compte est peut-être suspendu, ou le jeton a été révoqué."
+      },
+      "timeout": {
+        "title": "Délai dépassé",
+        "body": "TMDB met trop de temps à répondre. Vérifie ta connexion et réessaie."
+      },
+      "unreachable": {
+        "title": "TMDB est injoignable",
+        "body": "Pas de connexion à api.themoviedb.org. Vérifie ta connexion internet."
+      },
+      "unexpected": {
+        "title": "Un problème est survenu",
+        "body": "TMDB a renvoyé une erreur inattendue. Réessaie dans un instant.",
+        "bodyWithStatus": "TMDB a renvoyé une erreur inattendue (HTTP {{status}}). Réessaie dans un instant."
+      }
+    }
+  },
+  "app": {
+    "unknownSeries": "Série inconnue",
+    "loading": "Chargement…",
+    "dismiss": "Fermer",
+    "notify": {
+      "newEpisodeSingle": "{{name}} a un nouvel épisode.",
+      "newEpisodesMulti": "{{names}} ont de nouveaux épisodes.",
+      "newEpisodesMultiMore": "{{names}} et {{more}} autres ont de nouveaux épisodes.",
+      "newEpisodesTitle": "Nouveaux épisodes"
+    },
+    "toast": {
+      "controllerConnected": "Manette connectée",
+      "removedFromWatchlist": "Retiré de ta liste",
+      "addedToWatchlist": "Ajouté à ta liste"
+    },
+    "apiStatus": {
+      "invalidToken": "Ton jeton TMDB est absent, invalide ou révoqué. Les films et séries ne peuvent pas se charger.",
+      "updateToken": "Changer le jeton",
+      "unreachable": "TMDB est injoignable, vérifie ta connexion. Le contenu risque de ne pas se charger.",
+      "retry": "Réessayer"
+    },
+    "backupDue": {
+      "text": "Ta sauvegarde automatique est prête.",
+      "save": "L'enregistrer",
+      "saved": "Sauvegarde enregistrée"
+    },
+    "episodeCheck": {
+      "checking": "Recherche de nouveaux épisodes…",
+      "none": "Aucun nouvel épisode",
+      "available_one": "Nouvel épisode disponible",
+      "available_other": "Nouveaux épisodes disponibles",
+      "season": "Saison {{number}}",
+      "more": "+{{count}} de plus"
+    }
+  },
+  "movie": {
+    "runtimeMin": "{{runtime}} min",
+    "inappropriateAge": "Au-dessus de ta limite d'âge",
+    "notReleasedYet": "Ce film n'est pas encore sorti",
+    "unreleased": "🔒 Pas encore sorti",
+    "restricted": "🔒 Limite d'âge",
+    "restrictedTitle": "Au-dessus de ta limite d'âge",
+    "play": "Regarder",
+    "trailerRestricted": "🔒 Bande-annonce",
+    "trailer": "Bande-annonce",
+    "cast": "Distribution",
+    "saved": "Enregistré",
+    "save": "Enregistrer",
+    "watched": "Vu",
+    "markWatched": "✓ Marquer comme vu",
+    "notStarted": "⊘ Non commencé",
+    "back": "Retour",
+    "markProgress": "Marquer la progression :"
+  },
+  "home": {
+    "rows": {
+      "continue": "Reprendre la lecture",
+      "recommended": "Recommandé pour toi",
+      "trendingMovies": "Films du moment",
+      "trendingTV": "Séries du moment",
+      "topRated": "Les mieux notés"
+    },
+    "offline": {
+      "title": "Pas de connexion internet",
+      "text": "Les tendances et la recherche ont besoin d'internet. Ta bibliothèque et tes vidéos restent accessibles.",
+      "retry": "Réessayer"
+    },
+    "heroType": "Tendance · Film",
+    "watchNow": "Regarder",
+    "moreInfo": "Plus d'infos"
+  },
+  "mediaCard": {
+    "noImage": "Pas d'image",
+    "unreleased": "🔒 Pas encore sorti",
+    "badgeSoon": "BIENTÔT",
+    "badgeAnime": "ANIME",
+    "badgeTV": "SÉRIE",
+    "badgeHD": "FILM",
+    "markWatched": "✓ Marquer comme vu",
+    "markUnwatched": "↩ Marquer comme non vu"
+  },
+  "trending": {
+    "ageRestricted": "Au-dessus de ta limite d'âge",
+    "rated": "Classé {{cert}}",
+    "comingSoon": "🔒 Bientôt",
+    "anime": "ANIME",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "goTo": "Aller au titre {{number}}"
+  },
+  "cast": {
+    "ariaLabel": "Distribution et équipe — {{title}}",
+    "title": "🎭 Distribution et équipe — {{title}}",
+    "creators": "Création",
+    "directors": "Réalisation",
+    "writers": "Scénario",
+    "cast": "Distribution",
+    "empty": "Aucune information sur la distribution."
+  },
+  "trailer": {
+    "officialTrailer": "🎬 {{title}} — Bande-annonce",
+    "openOnYoutube": "Ouvrir sur YouTube"
+  },
+  "search": {
+    "placeholder": "Rechercher un film ou une série…",
+    "offline": "Pas d'internet : la recherche n'est pas disponible.",
+    "noResults": "Aucun résultat pour « {{query}} »",
+    "series": "Série",
+    "movie": "Film",
+    "recent": "Recherches récentes",
+    "clearAll": "Tout effacer",
+    "remove": "Retirer",
+    "hint": "Cherche un film ou une série  ·  <kbd>Échap</kbd> pour fermer"
+  },
+  "shortcuts": {
+    "title": "RACCOURCIS CLAVIER",
+    "openSearch": "Ouvrir la recherche",
+    "searchOnPage": "Chercher dans Mes vidéos",
+    "closeSearch": "Fermer la recherche ou la fenêtre",
+    "navigateBack": "Page précédente",
+    "reloadApp": "Recharger l'application",
+    "showOverview": "Afficher ces raccourcis",
+    "controller": "Manette",
+    "navigateMenus": "Se déplacer dans les menus",
+    "selectConfirm": "Choisir / Valider",
+    "backClose": "Retour / Fermer",
+    "inPlayer": "Dans le lecteur : lecture-pause, avance, volume, ±15 s",
+    "player": {
+      "title": "Lecteur",
+      "play": "Lecture / Pause",
+      "seek10": "Reculer / avancer de 10 secondes",
+      "seek15": "Reculer / avancer de 15 secondes",
+      "volume": "Volume",
+      "mute": "Couper le son",
+      "fullscreen": "Plein écran",
+      "subtitles": "Changer les sous-titres"
+    },
+    "needHelp": "Besoin d'aide ou un bug ?",
+    "openIssue": "Consulte le code source ou signale un problème sur GitHub",
+    "pressToClose": "Appuie sur <kbd>?</kbd> ou <kbd>Échap</kbd> pour fermer"
+  },
+  "tv": {
+    "seasonCount_one": "{{count}} saison",
+    "seasonCount_other": "{{count}} saisons",
+    "episodeCount_one": "{{count}} épisode",
+    "episodeCount_other": "{{count}} épisodes",
+    "ageRestrictedSetting": "Au-dessus de ta limite d'âge",
+    "ageRestrictedRatingSetting": "Au-dessus de ta limite d'âge",
+    "trailer": "Bande-annonce",
+    "cast": "Distribution",
+    "saved": "Enregistré",
+    "back": "Retour",
+    "contextMenu": {
+      "markNotStarted": "Marquer comme non commencé",
+      "markWatched": "Marquer comme vu",
+      "markUnwatched": "Marquer comme non vu",
+      "markSeasonWatched": "Marquer la saison comme vue",
+      "markSeasonUnwatched": "Marquer la saison comme non vue"
+    },
+    "autoplay": {
+      "upNext": "À suivre",
+      "seasonEpisode": "Saison {{season}} · Épisode {{episode}}",
+      "startingIn": "Démarre dans <num>{{seconds}}</num> s…",
+      "playNow": "Lancer",
+      "cancel": "Annuler"
+    },
+    "player": {
+      "seasonEpisodeShort": "Saison {{season}} · E{{episode}}",
+      "watched": "Vu",
+      "markWatched": "Marquer comme vu",
+      "percentWatched": "{{percent}} % vus",
+      "markProgress": "Marquer la progression :"
+    },
+    "episodes": {
+      "title": "Épisodes",
+      "more": "Plus",
+      "releasingToday": "Sort aujourd'hui",
+      "daysLeft_one": "Dans {{count}} jour",
+      "daysLeft_other": "Dans {{count}} jours",
+      "seasonRightClick": "Clic droit pour marquer la saison comme vue ou non vue",
+      "specials": "Épisodes spéciaux",
+      "season": "Saison {{number}}",
+      "inappropriateAge": "Au-dessus de ta limite d'âge",
+      "unreleased": "Pas encore sorti",
+      "playing": "Ouvert"
+    },
+    "status": {
+      "ReturningSeries": "En cours",
+      "Ended": "Terminée",
+      "Canceled": "Annulée",
+      "InProduction": "En production",
+      "Planned": "Prévue",
+      "Pilot": "Pilote"
+    }
+  },
+  "about": {
+    "based": "Basé sur <repo>{{original}}</repo>, logiciel libre sous licence GPL-3.0",
+    "modified": "Version web modifiée par {{by}} le {{date}}, d'après <repo>{{original}} {{version}}</repo> de {{author}}.",
+    "changes": "modifications de cette version",
+    "licence": "Logiciel libre sous <gpl>licence GNU GPL version 3</gpl>, sans garantie : tu peux l'utiliser, le modifier et le partager sous la même licence.",
+    "source": "<src>Code source de cette version</src>",
+    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films du domaine public : <ia>Internet Archive</ia>. Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>."
+  },
+  "classics": {
+    "title": "CLASSIQUES",
+    "subtitle": "Des films gratuits du domaine public, venant d'Internet Archive.",
+    "search": "Chercher un film classique…",
+    "count_one": "{{formatted}} film",
+    "count_other": "{{formatted}} films",
+    "more": "Afficher plus",
+    "none": "Aucun film trouvé. Essaie avec moins de mots.",
+    "errorTitle": "Internet Archive ne répond pas",
+    "errorText": "Vérifie ta connexion, puis réessaie.",
+    "notice": "C'est la personne qui a mis le film en ligne qui le déclare du domaine public, en général selon les règles des États-Unis. Vérifie les règles de ton pays avant de partager ou de réutiliser un film.",
+    "genres": {
+      "all": "Tous",
+      "silent": "Muets",
+      "comedy": "Comédie",
+      "noir": "Policier et film noir",
+      "horror": "Horreur",
+      "scifi": "Science-fiction",
+      "western": "Western",
+      "animation": "Animation"
+    }
+  },
+  "player": {
+    "play": "Lecture",
+    "pause": "Pause",
+    "back15": "Reculer de 15 secondes",
+    "forward15": "Avancer de 15 secondes",
+    "mute": "Couper le son",
+    "unmute": "Remettre le son",
+    "volume": "Volume {{percent}} %",
+    "volumeLabel": "Volume",
+    "position": "Position dans la vidéo",
+    "speed": "Vitesse",
+    "subtitles": "Sous-titres",
+    "subtitlesOff": "Sans sous-titres",
+    "addSubtitle": "＋ Ajouter un fichier .srt ou .vtt",
+    "pip": "Fenêtre flottante",
+    "fullscreen": "Plein écran",
+    "exit": "Fermer le lecteur",
+    "cannotPlay": "Ce navigateur ne peut pas lire cette vidéo.",
+    "cannotPlayHint": "Les fichiers MP4 (H.264) et WebM marchent le mieux. Les MKV, AVI et certains H.265 doivent d'abord être convertis.",
+    "skipIntro": "Passer l'intro",
+    "skipOutro": "Passer le générique",
+    "introMarker": "Intro",
+    "outroMarker": "Générique"
+  },
+  "videos": {
+    "title": "MES VIDÉOS",
+    "subtitle": "Regarde les fichiers vidéo de ton ordinateur. Ils y restent : rien n'est envoyé.",
+    "addFiles": "Ajouter des vidéos",
+    "addFolder": "Ajouter un dossier",
+    "added_one": "{{count}} nouvelle vidéo ajoutée",
+    "added_other": "{{count}} nouvelles vidéos ajoutées",
+    "identify": "Identifier automatiquement",
+    "identifyHint": "Cherche sur TMDB les titres trouvés dans les noms de fichiers",
+    "identified_one": "{{count}} vidéo identifiée",
+    "identified_other": "{{count}} vidéos identifiées",
+    "sessionOnly": "Ce navigateur ne peut pas retenir les fichiers : ajoute-les de nouveau à ta prochaine visite. Ta progression est gardée. Avec Chrome ou Edge sur ordinateur, la liste reste.",
+    "filter": "Filtrer mes vidéos…",
+    "sortBy": "Trier par",
+    "sort": {
+      "date": "Date d'ajout",
+      "name": "Nom",
+      "size": "Taille"
+    },
+    "ascending": "Croissant",
+    "descending": "Décroissant",
+    "empty": {
+      "title": "Aucune vidéo pour le moment",
+      "text": "Ajoute des fichiers vidéo ou un dossier entier, ou dépose des fichiers n'importe où sur cette page."
+    },
+    "noMatch": "Aucune vidéo ne correspond à « {{query}} ».",
+    "watch": "Regarder",
+    "resumeAt": "Reprendre à {{time}}",
+    "markWatched": "✓ Marquer comme vu",
+    "markUnwatched": "↩ Marquer comme non vu",
+    "goToPage": "Voir la fiche",
+    "link": "Associer à un titre",
+    "changeLink": "Changer de titre",
+    "linkTitle": "Associer ce fichier à un film ou une série",
+    "linkPlaceholder": "Chercher le film ou la série…",
+    "unlink": "Dissocier ce fichier",
+    "season": "Saison",
+    "episode": "Épisode",
+    "remove": "Retirer",
+    "removeHint": "Retire la vidéo de cette liste. Le fichier n'est pas supprimé.",
+    "maybeUnsupported": "⚠ format que certains navigateurs ne lisent pas",
+    "errors": {
+      "denied": "Ton navigateur a refusé l'accès à ce fichier. Relance la lecture et autorise-le.",
+      "missing": "Fichier introuvable. Il a peut-être été déplacé ou renommé : ajoute-le de nouveau.",
+      "session": "Ajoute ce fichier de nouveau : le navigateur l'oublie quand la page se ferme.",
+      "notVideo": "Ce n'est pas un fichier vidéo.",
+      "noVideoFound": "Aucun fichier vidéo trouvé."
+    }
+  },
+  "watch": {
+    "title": "Comment regarder",
+    "own": {
+      "title": "Ton fichier vidéo",
+      "text": "Lis un fichier que tu as déjà sur cet ordinateur. Il n'est envoyé nulle part.",
+      "choose": "Choisir un fichier",
+      "other": "Un autre fichier",
+      "play": "Lire"
+    },
+    "where": {
+      "title": "Où le regarder légalement",
+      "country": "Pays",
+      "kinds": {
+        "free": "Gratuit",
+        "ads": "Gratuit avec pub",
+        "flatrate": "Abonnement",
+        "rent": "Location",
+        "buy": "Achat"
+      },
+      "none": "Aucun service indiqué dans ce pays pour le moment.",
+      "error": "Impossible de charger la liste des services.",
+      "open": "Voir les offres",
+      "credit": "Données fournies par JustWatch via TMDB."
+    },
+    "archive": {
+      "title": "Domaine public : gratuit",
+      "text": "Ce film peut se regarder ici, depuis Internet Archive.",
+      "source": "Voir sur archive.org"
+    }
+  }
+}
