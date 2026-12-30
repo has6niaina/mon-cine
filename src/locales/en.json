@@ -691,6 +691,14 @@
       "unavailable": "No suitable direct video is available for this title. Turn off Ad-free to try external players."
     },
     "progressSaved": "Progress saved. This player cannot seek from Mon Ciné, so automatic progress updates are paused until you reopen it.",
+    "manualPlayer": {
+      "title": "Configure {{name}}",
+      "description": "Paste the embed URL supplied by the provider for this title or episode. This setting is saved in this browser.",
+      "url": "Embed URL",
+      "invalid": "Enter a complete HTTPS embed URL without placeholders.",
+      "save": "Save and open",
+      "remove": "Remove link"
+    },
     "intro": {
       "title": "Set intro times",
       "description": "Enter the start and end of the opening in minutes and seconds, such as 0:15 and 1:30. The skip button appears during that interval.",

@@ -17,6 +17,8 @@ credits and modification details.
 - Open available external players directly and switch sources from the player
   menu. Availability and playback controls depend on the provider. See the
   [external player guide](docs/external-players.md).
+- Configure KinoHub and HiAnime with a provider-supplied embed URL for each
+  title or episode. These links are saved in the current browser.
 - Play personal videos with subtitles. Files selected in My Videos stay on
   your device.
 - Use **Ad-free** to prefer direct playback of curated free videos and personal

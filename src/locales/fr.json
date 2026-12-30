@@ -691,6 +691,14 @@
       "unavailable": "Aucune vidéo directe adaptée n’est disponible pour ce titre. Désactive « Sans publicité » pour essayer les lecteurs externes."
     },
     "progressSaved": "Progression enregistrée. Ce lecteur ne permet pas de déplacer la lecture depuis Mon Ciné. Les mises à jour automatiques sont suspendues jusqu’à sa réouverture.",
+    "manualPlayer": {
+      "title": "Configurer {{name}}",
+      "description": "Colle l’adresse d’intégration fournie par le service pour ce titre ou cet épisode. Elle sera enregistrée dans ce navigateur.",
+      "url": "Adresse du lecteur intégré",
+      "invalid": "Entre une adresse HTTPS complète, sans paramètres à remplacer.",
+      "save": "Enregistrer et ouvrir",
+      "remove": "Supprimer le lien"
+    },
     "intro": {
       "title": "Définir les horaires du générique",
       "description": "Indique le début et la fin du générique en minutes et secondes, par exemple 0:15 et 1:30. Le bouton apparaît pendant cet intervalle.",

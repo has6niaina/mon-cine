@@ -5,10 +5,13 @@ import { getWatchCountry, storage, STORAGE_KEYS } from "../utils/storage";
 import { licenceKey } from "../utils/freeFilms";
 import { getPlaybackSources } from "../utils/directPlayback";
 import { seasonIntroKey } from "../utils/skipSegments";
+import { getExternalPlayer, getExternalPlayerForMedia } from "../utils/externalPlayers";
+import { saveManualPlayerUrl } from "../utils/manualPlayers";
 import SourcePlayer from "./SourcePlayer";
 import ExternalPlayer from "./ExternalPlayer";
 import DirectPlaybackOption from "./DirectPlaybackOption";
 import IntroEditor from "./IntroEditor";
+import ManualPlayerEditor from "./ManualPlayerEditor";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 
 /** Plays a title immediately and keeps source selection over the player. */
@@ -24,6 +27,8 @@ export default function WatchPanel({
   const [localChoice, setLocalChoice] = useState(null);
   const [directOnly, setDirectOnly] = useState(() => storage.get(STORAGE_KEYS.DIRECT_PLAYBACK) === true);
   const [introEditorOpen, setIntroEditorOpen] = useState(false);
+  const [editingPlayer, setEditingPlayer] = useState(null);
+  const [manualVersion, setManualVersion] = useState(0);
   const [segments, setSegments] = useState(() => storage.get(STORAGE_KEYS.INTRO_SEGMENTS) || {});
   const [skipOverride, setSkipOverride] = useState(null);
   const effectiveSkipMode = skipOverride || skipMode || storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual";
@@ -42,6 +47,7 @@ export default function WatchPanel({
     setError(null);
     setProvidersOpen(false);
     setIntroEditorOpen(false);
+    setEditingPlayer(null);
   }, [progressKey, mode, restart]);
 
   useEffect(() => {
@@ -52,16 +58,17 @@ export default function WatchPanel({
   }, [playing, progressKey]);
 
   useEffect(() => {
-    if (!providersOpen && !introEditorOpen) return;
+    if (!providersOpen && !introEditorOpen && !editingPlayer) return;
     const close = (event) => {
       if (event.key === "Escape") {
         setProvidersOpen(false);
         setIntroEditorOpen(false);
+        setEditingPlayer(null);
       }
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, [providersOpen, introEditorOpen]);
+  }, [providersOpen, introEditorOpen, editingPlayer]);
 
   const selectExternal = (player) => {
     storage.set(STORAGE_KEYS.EXTERNAL_PLAYER, player.id);
@@ -76,6 +83,16 @@ export default function WatchPanel({
   };
   const showProviders = () => setProvidersOpen(true);
   const showIntroEditor = () => setIntroEditorOpen(true);
+  const savePlayer = (url) => {
+    if (!saveManualPlayerUrl(editingPlayer, media, url)) return;
+    setManualVersion((version) => version + 1);
+    if (url) selectExternal(getExternalPlayerForMedia(editingPlayer, media));
+    else if (selectedExternal === editingPlayer) {
+      setExternalChoice(null);
+      onMode?.("play");
+    }
+    setEditingPlayer(null);
+  };
   const saveIntro = (key, segment, clearKey) => {
     const next = { ...segments };
     if (segment) next[key] = segment;
@@ -126,6 +143,7 @@ export default function WatchPanel({
           preferenceControl={preferenceControl}
           onWhere={showProviders}
           onConfigureIntro={showIntroEditor}
+          onConfigurePlayer={setEditingPlayer}
           skipTimings={timings}
           skipMode={effectiveSkipMode}
           seekRequest={seekRequest}
@@ -152,7 +170,7 @@ export default function WatchPanel({
         </div>
       ) : (
         <ExternalPlayer
-          key={[progressKey, restart, selectedExternal || ""].join("_")}
+          key={[progressKey, restart, selectedExternal || "", manualVersion].join("_")}
           media={media}
           apiKey={apiKey}
           progressKey={progressKey}
@@ -164,6 +182,7 @@ export default function WatchPanel({
           onSelectLocal={selectLocal}
           onWhere={showProviders}
           onConfigureIntro={showIntroEditor}
+          onConfigurePlayer={setEditingPlayer}
           skipTimings={timings}
           skipMode={effectiveSkipMode}
           seekRequest={seekRequest}
@@ -185,6 +204,10 @@ export default function WatchPanel({
       {introEditorOpen && (
         <IntroEditor media={media} progressKey={progressKey} segments={segments} automatic={skipTimings}
           onSave={saveIntro} onClose={() => setIntroEditorOpen(false)} />
+      )}
+      {editingPlayer && (
+        <ManualPlayerEditor playerId={editingPlayer} name={getExternalPlayer(editingPlayer)?.name}
+          media={media} onSave={savePlayer} onClose={() => setEditingPlayer(null)} />
       )}
     </div>
   );

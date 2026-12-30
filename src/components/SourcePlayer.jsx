@@ -24,6 +24,7 @@ export default function SourcePlayer({
   onWhere, // "where to watch" for this title
   onSelectExternal,
   onConfigureIntro,
+  onConfigurePlayer,
   preferenceControl,
   children,
   ...player
@@ -145,7 +146,7 @@ export default function SourcePlayer({
           {media && onSelectExternal && (
             <>
               <div className="source-dropdown__sep" />
-              <ExternalSourceOptions media={media} onSelect={onSelectExternal} />
+              <ExternalSourceOptions media={media} onSelect={onSelectExternal} onConfigure={onConfigurePlayer} />
             </>
           )}
           {(onWhere || source.page || onConfigureIntro) && <div className="source-dropdown__sep" />}

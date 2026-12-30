@@ -3774,6 +3774,12 @@ kbd {
     cursor: not-allowed;
 }
 
+.source-dropdown__edit {
+    font-size: 11px;
+    color: var(--text3);
+    padding-left: 24px;
+}
+
 .external-player-exit {
     position: absolute;
     top: 12px;

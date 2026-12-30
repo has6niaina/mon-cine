@@ -16,9 +16,13 @@ URL templates are included for VidSrc, Vidfast, Vidlove, Vidrift, Vidnest,
 DeVideoSrc, and Frembed. DeVideoSrc uses an IMDb ID fetched from TMDB.
 Provider URLs may change.
 
-Aether, KinoHub, and HiAnime are listed but remain disabled until an
-authorized integration is configured. HiAnime may require a separate ID for
-each episode.
+Aether, KinoHub, and HiAnime have no built-in URL templates. KinoHub and
+HiAnime can be configured from the source menu by selecting the provider and
+entering the HTTPS embed URL supplied for that title or episode. The link is
+saved in the current browser and can be edited or removed from the same menu.
+Each episode needs its own link. A regular watch-page URL may not work in an
+embedded player. Aether can be configured in the source file as described
+below.
 
 VidSrc, Vidlove, and Vidrift can report playback progress when their embedded
 players send events. Intro skipping in an external player is supported for

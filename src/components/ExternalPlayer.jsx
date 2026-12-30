@@ -9,7 +9,7 @@ import { CloseIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
 import {
   DEFAULT_EXTERNAL_PLAYER,
   buildExternalPlayerUrl,
-  getExternalPlayer,
+  getExternalPlayerForMedia,
   getAutomaticPlayerIds,
   isPlayerAvailable,
   needsImdb,
@@ -19,14 +19,14 @@ import {
 export default function ExternalPlayer({
   media, apiKey, progressKey, saveProgress, onMarkWatched, onStart, onClose,
   initialPlayer, localSources = [], onSelectLocal, onWhere, preferenceControl,
-  onConfigureIntro, skipTimings, skipMode = "off", seekRequest, onSeekHandled, autoStart = true,
+  onConfigureIntro, onConfigurePlayer, skipTimings, skipMode = "off", seekRequest, onSeekHandled, autoStart = true,
 }) {
   const { t } = useTranslation();
   const [candidates] = useState(() => getAutomaticPlayerIds(media, initialPlayer || storage.get(STORAGE_KEYS.EXTERNAL_PLAYER)));
   const [selected, setSelected] = useState(() => {
     if (autoStart && candidates.length) return candidates[0];
     const saved = storage.get(STORAGE_KEYS.EXTERNAL_PLAYER);
-    return isPlayerAvailable(getExternalPlayer(saved), media) ? saved : DEFAULT_EXTERNAL_PLAYER;
+    return isPlayerAvailable(getExternalPlayerForMedia(saved, media), media) ? saved : DEFAULT_EXTERNAL_PLAYER;
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [open] = useState(autoStart);
@@ -49,7 +49,7 @@ export default function ExternalPlayer({
   const advanceRef = useRef(null);
   const callbacks = useRef(null);
   callbacks.current = { saveProgress, onMarkWatched, onStart, onSeekHandled, seekRequest };
-  const player = getExternalPlayer(selected);
+  const player = getExternalPlayerForMedia(selected, media);
 
   advanceRef.current = () => {
     attemptedRef.current.add(selected);
@@ -308,7 +308,10 @@ export default function ExternalPlayer({
               </button>
             ))}
             {localSources.length > 0 && <div className="source-dropdown__sep" />}
-            <ExternalSourceOptions media={media} selected={selected} onSelect={choose} />
+            <ExternalSourceOptions media={media} selected={selected} onSelect={choose} onConfigure={(playerId) => {
+              setMenuOpen(false);
+              onConfigurePlayer?.(playerId);
+            }} />
             {src && (
               <>
                 <div className="source-dropdown__sep" />

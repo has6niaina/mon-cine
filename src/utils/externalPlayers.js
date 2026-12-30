@@ -1,4 +1,5 @@
 import { CUSTOM_EXTERNAL_PLAYERS } from "../externalPlayerConfig.js";
+import { getManualPlayerUrl } from "./manualPlayers.js";
 
 export const DEFAULT_EXTERNAL_PLAYER = "vidlove";
 
@@ -50,6 +51,12 @@ export function getExternalPlayer(id, custom = CUSTOM_EXTERNAL_PLAYERS) {
   return override ? { ...base, ...override, id: base.id, name: base.name } : base;
 }
 
+export function getExternalPlayerForMedia(id, media) {
+  const player = getExternalPlayer(id);
+  const url = getManualPlayerUrl(id, media);
+  return player && url ? { ...player, [media.type]: url } : player;
+}
+
 export function getProviderId(player, media) {
   const ids = player?.ids || {};
   const titleKey = `${media.type}:${media.id}`;
@@ -70,7 +77,7 @@ export function isPlayerAvailable(player, media) {
 // Prefer the remembered choice, then players that report playback state.
 export function getAutomaticPlayerIds(media, preferred = null) {
   const order = [preferred, "vidrift", "vidlove", ...EXTERNAL_PLAYERS.map((p) => p.id)];
-  return [...new Set(order)].filter((id) => isPlayerAvailable(getExternalPlayer(id), media));
+  return [...new Set(order)].filter((id) => isPlayerAvailable(getExternalPlayerForMedia(id, media), media));
 }
 
 export function buildExternalPlayerUrl(player, media, imdbId = null) {
