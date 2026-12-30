@@ -1,20 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchWatchProviders, fetchWatchRegions, imgUrl } from "../utils/api";
+import { addFiles, canRememberFiles, linkVideo, pickFiles } from "../utils/localVideos";
 import { getWatchCountry, storage, STORAGE_KEYS } from "../utils/storage";
 import { licenceKey } from "../utils/freeFilms";
-import { getPlaybackSources } from "../utils/directPlayback";
 import { seasonIntroKey } from "../utils/skipSegments";
-import { getExternalPlayer, getExternalPlayerForMedia } from "../utils/externalPlayers";
-import { saveManualPlayerUrl } from "../utils/manualPlayers";
 import SourcePlayer from "./SourcePlayer";
-import ExternalPlayer from "./ExternalPlayer";
-import DirectPlaybackOption from "./DirectPlaybackOption";
 import IntroEditor from "./IntroEditor";
-import ManualPlayerEditor from "./ManualPlayerEditor";
-import { CloseIcon, ExternalLinkIcon } from "./Icons";
+import { CloseIcon, ExternalLinkIcon, FolderIcon, PlayIcon } from "./Icons";
 
-/** Plays a title immediately and keeps source selection over the player. */
+/**
+ * Plays a title immediately and keeps source selection over the player. When
+ * nothing can play it here: the ways to watch it, with the user's own file or
+ * the legal services of their country.
+ */
 export default function WatchPanel({
   media, sources, checking, apiKey, playerSettings, progressKey, saveProgress,
   onMarkWatched, onStart, onEnded, onClose, mode = "play", onMode,
@@ -23,12 +22,7 @@ export default function WatchPanel({
   const { t } = useTranslation();
   const [error, setError] = useState(null);
   const [providersOpen, setProvidersOpen] = useState(false);
-  const [externalChoice, setExternalChoice] = useState(null);
-  const [localChoice, setLocalChoice] = useState(null);
-  const [directOnly, setDirectOnly] = useState(() => storage.get(STORAGE_KEYS.DIRECT_PLAYBACK) === true);
   const [introEditorOpen, setIntroEditorOpen] = useState(false);
-  const [editingPlayer, setEditingPlayer] = useState(null);
-  const [manualVersion, setManualVersion] = useState(0);
   const [segments, setSegments] = useState(() => storage.get(STORAGE_KEYS.INTRO_SEGMENTS) || {});
   const [skipOverride, setSkipOverride] = useState(null);
   const [foundTimings, setFoundTimings] = useState(null);
@@ -36,19 +30,16 @@ export default function WatchPanel({
   const customIntro = segments[progressKey] || segments[seasonIntroKey(media)];
   const timings = customIntro ? { ...skipTimings, intro: customIntro } : skipTimings;
   const wrapRef = useRef(null);
-  const availableSources = getPlaybackSources(sources, directOnly);
-  const playing = (mode === "play" || directOnly) && !error && availableSources.length > 0;
+  const inputRef = useRef(null);
+  const playing = mode === "play" && !error && sources.length > 0;
   const checkingSources = mode === "play" && !playing && !error && checking;
-  const own = availableSources.find((s) => s.kind === "own");
-  const free = availableSources.find((s) => s.kind === "url");
-  const selectedExternal = externalChoice?.key === progressKey ? externalChoice.id : null;
-  const selectedLocal = localChoice?.key === progressKey ? localChoice.id : null;
+  const own = sources.find((s) => s.kind === "own");
+  const free = sources.find((s) => s.kind === "url");
 
   useEffect(() => {
     setError(null);
     setProvidersOpen(false);
     setIntroEditorOpen(false);
-    setEditingPlayer(null);
   }, [progressKey, mode, restart]);
 
   useEffect(() => {
@@ -59,41 +50,46 @@ export default function WatchPanel({
   }, [playing, progressKey]);
 
   useEffect(() => {
-    if (!providersOpen && !introEditorOpen && !editingPlayer) return;
+    if (!providersOpen && !introEditorOpen) return;
     const close = (event) => {
       if (event.key === "Escape") {
         setProvidersOpen(false);
         setIntroEditorOpen(false);
-        setEditingPlayer(null);
       }
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, [providersOpen, introEditorOpen, editingPlayer]);
+  }, [providersOpen, introEditorOpen]);
 
-  const selectExternal = (player) => {
-    storage.set(STORAGE_KEYS.EXTERNAL_PLAYER, player.id);
-    setExternalChoice({ key: progressKey, id: player.id });
-    setError(null);
-    onMode?.("external");
-  };
-  const selectLocal = (id) => {
-    setLocalChoice({ key: progressKey, id });
+  const linkAndPlay = async (id) => {
+    await linkVideo(id, {
+      type: media.type,
+      id: media.id,
+      title: media.titles[0],
+      poster_path: media.poster_path,
+      ...(media.type === "tv" && { season: media.season, episode: media.episode }),
+    });
     setError(null);
     onMode?.("play");
   };
+  const choose = async () => {
+    if (!canRememberFiles) return inputRef.current?.click();
+    try {
+      const picked = await pickFiles({ multiple: false });
+      if (picked?.ids?.[0]) await linkAndPlay(picked.ids[0]);
+    } catch {
+      setError("missing");
+    }
+  };
+  const onInput = async (event) => {
+    const files = [...event.target.files];
+    event.target.value = "";
+    const result = await addFiles(files);
+    if (result.ids[0]) await linkAndPlay(result.ids[0]);
+    else if (files.length) setError("notVideo");
+  };
   const showProviders = () => setProvidersOpen(true);
   const showIntroEditor = () => setIntroEditorOpen(true);
-  const savePlayer = (url) => {
-    if (!saveManualPlayerUrl(editingPlayer, media, url)) return;
-    setManualVersion((version) => version + 1);
-    if (url) selectExternal(getExternalPlayerForMedia(editingPlayer, media));
-    else if (selectedExternal === editingPlayer) {
-      setExternalChoice(null);
-      onMode?.("play");
-    }
-    setEditingPlayer(null);
-  };
   const saveIntro = (key, segment, clearKey) => {
     const next = { ...segments };
     if (segment) next[key] = segment;
@@ -107,15 +103,6 @@ export default function WatchPanel({
     }
     setIntroEditorOpen(false);
   };
-  const toggleDirect = () => {
-    const next = !directOnly;
-    storage.set(STORAGE_KEYS.DIRECT_PLAYBACK, next);
-    setDirectOnly(next);
-    setError(null);
-    setLocalChoice(null);
-    onMode?.("play");
-  };
-  const preferenceControl = <DirectPlaybackOption enabled={directOnly} onToggle={toggleDirect} />;
 
   return (
     <div ref={wrapRef} className="player-stage">
@@ -128,9 +115,9 @@ export default function WatchPanel({
       )}
       {playing ? (
         <SourcePlayer
-          key={[progressKey, restart, selectedLocal || "", own?.video.id || ""].join("_")}
-          sources={availableSources}
-          initialSourceId={selectedLocal}
+          // A file chosen while another copy plays takes over
+          key={[progressKey, restart, own?.video.id || ""].join("_")}
+          sources={sources}
           media={media}
           progressKey={progressKey}
           playerSettings={playerSettings}
@@ -139,12 +126,9 @@ export default function WatchPanel({
           onStart={onStart}
           onEnded={onEnded}
           onExit={onClose}
-          onUnplayable={setError}
-          onSelectExternal={directOnly ? undefined : selectExternal}
-          preferenceControl={preferenceControl}
+          onUnplayable={(code) => setError(own ? code : "site")}
           onWhere={showProviders}
           onConfigureIntro={showIntroEditor}
-          onConfigurePlayer={setEditingPlayer}
           malId={malId}
           customIntro={customIntro}
           onTimings={setFoundTimings}
@@ -157,43 +141,54 @@ export default function WatchPanel({
         </SourcePlayer>
       ) : checkingSources ? (
         <div className="player-wrap" role="status">
-          <div className="player-overlay-group">{preferenceControl}</div>
           <div className="vp-center"><div className="spinner" /></div>
         </div>
-      ) : directOnly ? (
-        <div className="player-wrap">
-          <div className="player-overlay-group">{preferenceControl}</div>
-          <button type="button" className="player-overlay-btn external-player-exit" onClick={onClose} aria-label={t("common.close")}>
-            <CloseIcon />
-          </button>
-          <div className="vp-center direct-playback-empty" role="status">
-            <p>{t("watch.direct.unavailable")}</p>
-            <button type="button" className="btn btn-secondary" onClick={showProviders}>{t("watch.where.title")}</button>
+      ) : (
+        <div className="watch-panel">
+          <div className="watch-head">
+            <h2>{t("watch.title")}</h2>
+            <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label={t("common.close")}>
+              <CloseIcon />
+            </button>
+          </div>
+          <p className={error === "site" ? "watch-note watch-error" : "watch-note"} role={error === "site" ? "alert" : undefined}>
+            {t(
+              error === "site"
+                ? "player.cannotLoad"
+                : sources.length
+                  ? "watch.included"
+                  : media.type === "tv"
+                    ? "watch.notIncludedEpisode"
+                    : "watch.notIncluded",
+            )}
+          </p>
+          <div className="watch-options">
+            {sources.length > 0 && (
+              <section className="watch-option">
+                <h3>{t("watch.here.title")}</h3>
+                <p className="watch-file">{own ? own.note : sources[0].label}</p>
+                <div className="watch-buttons">
+                  <button type="button" className="btn btn-primary" onClick={() => { setError(null); onMode?.("play"); }}>
+                    <PlayIcon /> {t("watch.own.play")}
+                  </button>
+                </div>
+              </section>
+            )}
+            <section className="watch-option">
+              <h3>{t("watch.own.title")}</h3>
+              <p>{t("watch.own.text")}</p>
+              <div className="watch-buttons">
+                <button type="button" className={`btn ${sources.length ? "btn-secondary" : "btn-primary"}`} onClick={choose}>
+                  <FolderIcon /> {t(own ? "watch.own.other" : "watch.own.choose")}
+                </button>
+              </div>
+              {error && error !== "site" && <p className="watch-error" role="alert">{t(`videos.errors.${error}`)}</p>}
+            </section>
+            <Providers type={media.type} id={media.id} apiKey={apiKey} />
           </div>
         </div>
-      ) : (
-        <ExternalPlayer
-          key={[progressKey, restart, selectedExternal || "", manualVersion].join("_")}
-          media={media}
-          apiKey={apiKey}
-          progressKey={progressKey}
-          saveProgress={saveProgress}
-          onMarkWatched={onMarkWatched}
-          onStart={onStart}
-          initialPlayer={selectedExternal}
-          localSources={sources}
-          onSelectLocal={selectLocal}
-          onWhere={showProviders}
-          onConfigureIntro={showIntroEditor}
-          onConfigurePlayer={setEditingPlayer}
-          skipTimings={timings}
-          skipMode={effectiveSkipMode}
-          seekRequest={seekRequest}
-          onSeekHandled={onSeekHandled}
-          onClose={onClose}
-          preferenceControl={preferenceControl}
-        />
       )}
+      <input ref={inputRef} type="file" accept="video/*,.mkv,.srt,.vtt" multiple hidden onChange={onInput} />
       {providersOpen && (
         <div className="modal-overlay watch-providers-overlay" onClick={() => setProvidersOpen(false)}>
           <div className="watch-providers-dialog" role="dialog" aria-modal="true" aria-label={t("watch.where.title")} onClick={(event) => event.stopPropagation()}>
@@ -207,10 +202,6 @@ export default function WatchPanel({
       {introEditorOpen && (
         <IntroEditor media={media} progressKey={progressKey} segments={segments} automatic={foundTimings || skipTimings}
           onSave={saveIntro} onClose={() => setIntroEditorOpen(false)} />
-      )}
-      {editingPlayer && (
-        <ManualPlayerEditor playerId={editingPlayer} name={getExternalPlayer(editingPlayer)?.name}
-          media={media} onSave={savePlayer} onClose={() => setEditingPlayer(null)} />
       )}
     </div>
   );

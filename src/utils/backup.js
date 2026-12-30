@@ -22,7 +22,6 @@ export const BACKUP_KEYS = [
   // Playback
   "introSkipMode",
   "introSegments",
-  "directPlayback",
   "ageLimit",
   "ratingCountry",
   "watchCountry",

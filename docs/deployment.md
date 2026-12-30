@@ -18,6 +18,18 @@ Mon Ciné is a static React and Vite web app. Cloudflare Pages can publish the b
 
 The free Pages plan includes static asset hosting. Functions and other services have their own usage limits. See [Cloudflare Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/) for current details.
 
+## Publish from your computer
+
+A Pages project made by direct upload is not linked to GitHub. Send the built site to it with:
+
+~~~sh
+npm ci
+npm run build
+npx wrangler pages deploy dist --project-name moncinema --branch main
+~~~
+
+Only what is in `dist` is published, so build from a clean copy of the branch you want online.
+
 ## Connect a domain
 
 Choose and register an available domain with a registrar. Check both the first-year and renewal prices before buying. A domain registration is separate from site hosting.
@@ -32,4 +44,4 @@ The current release stores preferences and watch history in each browser. It doe
 
 For tips or subscriptions, choose a payment provider that supports receiving payouts in your country. Fees and eligibility depend on the provider and location. Review the terms for your content sources before monetizing the site. [TMDB's FAQ](https://developer.themoviedb.org/docs/faq) distinguishes non-commercial use from commercial licensing.
 
-The website build does not host film files. Third-party playback availability and terms depend on the selected source.
+The website build does not host film files. Free films are streamed from Wikimedia Commons and the Internet Archive.

@@ -16,7 +16,7 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 
 - Browse films and series, search the catalog, and explore cast, collections, seasons, and episodes.
 - Save titles, review watch history, resume playback, and mark progress at 25%, 50%, 75%, or 100%.
-- Open a player from a title page and switch sources from the player menu. Availability and playback controls depend on the provider.
+- Play free films and your own videos from their title page, and switch copies from the player menu. For other titles, the page shows the legal services of your country.
 - Rewind or advance 10 seconds with the large buttons in the middle of the player.
 - Skip an intro manually or automatically, at times that belong to the video being played. See [Skipping the intro](#skipping-the-intro).
 - Watch in English first, even when the app is in French. See [Films in English](#films-in-english).
@@ -26,8 +26,6 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 - Use it on phones, tablets and wide screens, upright or on their side.
 - Customize themes, language, home layout, age limits, and navigation preferences.
 - Export and restore a backup of your browser data.
-
-KinoHub and HiAnime can be configured with a provider-supplied HTTPS embed URL for each title or episode. These links are saved in the current browser. See the [player guide](docs/external-players.md) for details.
 
 ### Skipping the intro
 
@@ -111,7 +109,7 @@ npm run dev
 
 Preferences, watch history, and saved titles are stored in the browser. Clearing browser data can remove them. Use **Settings → Backup & Restore** to keep a copy.
 
-External players vary in availability and may require interaction before playback. Some cannot report playback progress or support seeking. In those cases, use the manual progress controls. Check the terms and rights applicable to any media you use.
+The site plays only films from Wikimedia Commons and the Internet Archive that are free to watch, and your own files. Check the terms and rights that apply where you live.
 
 ## Project and license
 

@@ -701,20 +701,6 @@
   },
   "watch": {
     "title": "Où regarder",
-    "direct": {
-      "title": "Sans publicité",
-      "description": "Privilégie la lecture directe des vidéos libres ou personnelles. Une vidéo peut contenir des publicités déjà intégrées.",
-      "unavailable": "Aucune vidéo directe adaptée n’est disponible pour ce titre. Désactive « Sans publicité » pour essayer les lecteurs externes."
-    },
-    "progressSaved": "Progression enregistrée. Ce lecteur ne permet pas de déplacer la lecture depuis Mon Ciné. Les mises à jour automatiques sont suspendues jusqu’à sa réouverture.",
-    "manualPlayer": {
-      "title": "Configurer {{name}}",
-      "description": "Colle l’adresse d’intégration fournie par le service pour ce titre ou cet épisode. Elle sera enregistrée dans ce navigateur.",
-      "url": "Adresse du lecteur intégré",
-      "invalid": "Entre une adresse HTTPS complète, sans paramètres à remplacer.",
-      "save": "Enregistrer et ouvrir",
-      "remove": "Supprimer le lien"
-    },
     "intro": {
       "title": "Définir les horaires du générique",
       "description": "Indique le début et la fin du générique en minutes et secondes, par exemple 0:15 et 1:30. Le bouton apparaît pendant cet intervalle.",
@@ -726,7 +712,7 @@
       "save": "Enregistrer",
       "clear": "Supprimer les horaires personnalisés",
       "invalid": "Entre des horaires valides avec une fin après le début.",
-      "support": "Le saut est disponible dans le lecteur intégré et avec les sources compatibles qui transmettent la position, notamment Vidlove, VidSrc et Vidrift."
+      "support": "Le saut est disponible dans le lecteur de Mon Ciné."
     },
     "own": {
       "title": "Ton fichier vidéo",
@@ -755,20 +741,6 @@
     "included": "Tu peux regarder ce titre ici, tout de suite.",
     "here": {
       "title": "Dans {{app}}"
-    },
-    "external": {
-      "title": "Lecteur externe",
-      "description": "Choisis un lecteur tiers pour ce titre. Le lecteur se charge uniquement après ouverture. La disponibilité et les langues dépendent du fournisseur.",
-      "choose": "Choisir un lecteur",
-      "configure": "À configurer",
-      "open": "Ouvrir le lecteur",
-      "close": "Fermer le lecteur",
-      "newTab": "Ouvrir dans un onglet",
-      "loading": "Préparation du lecteur…",
-      "error": "Aucun lecteur n’a pu être préparé. Réessaie ou choisis un lecteur dans la liste.",
-      "noTracking": "Ce lecteur ne transmet pas la progression à Mon Ciné.",
-      "next": "Essayer un autre lecteur",
-      "retry": "Réessayer"
     }
   },
   "playable": {

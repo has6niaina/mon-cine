@@ -9,7 +9,6 @@ import { useSkipTimings } from "../utils/useSkipTimings";
 import ArchivePlayer from "./ArchivePlayer";
 import VideoPlayer from "./VideoPlayer";
 import DownloadDialog from "./DownloadDialog";
-import ExternalSourceOptions from "./ExternalSourceOptions";
 import { DownloadIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
 
 /** Why the English sound of this file cannot be played here, if it has one. */
@@ -40,10 +39,7 @@ export default function SourcePlayer({
   onStart,
   onUnplayable, // nothing could be opened: (error code)
   onWhere, // "where to watch" for this title
-  onSelectExternal,
   onConfigureIntro,
-  onConfigurePlayer,
-  preferenceControl,
   children,
   ...player
 }) {
@@ -159,7 +155,6 @@ export default function SourcePlayer({
         <SourceIcon />
         <span>{labelOf(source, t)}</span>
       </button>
-      {preferenceControl}
       {(kind === "url" || kind === "archive") && (
         <button
           type="button"
@@ -201,12 +196,6 @@ export default function SourcePlayer({
               )}
             </button>
           ))}
-          {media && onSelectExternal && (
-            <>
-              <div className="source-dropdown__sep" />
-              <ExternalSourceOptions media={media} onSelect={onSelectExternal} onConfigure={onConfigurePlayer} />
-            </>
-          )}
           {(onWhere || source.page || onConfigureIntro) && <div className="source-dropdown__sep" />}
           {onConfigureIntro && (
             <button className="source-dropdown__item" role="menuitem" onClick={onConfigureIntro}>

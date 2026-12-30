@@ -53,9 +53,6 @@ export const STORAGE_KEYS = {
   HOME_VIEW_MODE: "homeViewMode",
   // Country used for "where to watch" (ISO 3166-1, e.g. "FR")
   WATCH_COUNTRY: "watchCountry",
-  EXTERNAL_PLAYER: "externalPlayer",
-  MANUAL_EXTERNAL_PLAYERS: "manualExternalPlayers",
-  DIRECT_PLAYBACK: "directPlayback",
   INTRO_SEGMENTS: "introSegments",
   // Preferred subtitle language for the user's own files
   SUBTITLE_LANG: "subtitleLang",

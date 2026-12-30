@@ -12,7 +12,7 @@ It is distributed under the same licence, GPL-3.0, without any warranty. See
 
 ## What changed
 
-- Added configurable external players, an in-player source selector, direct playback preferences, and a featured-film navigator.
+- Added an in-player source selector and a featured-film navigator.
 - Added custom intro timings and manual progress controls for films and episodes.
 
 - Runs in a web browser instead of Electron. Data is kept in the browser

@@ -3566,25 +3566,6 @@ kbd {
     background: var(--red);
 }
 
-.external-seek-controls {
-    position: absolute;
-    z-index: 12;
-    left: 16px;
-    bottom: 64px;
-    display: flex;
-    gap: 4px;
-    padding: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(6px);
-}
-
-.external-seek-controls .vp-btn:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
-}
-
 /* Subtitles move up while the controls are shown */
 .vp video::-webkit-media-text-track-container {
     transition: transform 0.25s;
@@ -4142,22 +4123,6 @@ button.vp-middle__play:active {
     padding: 9px 12px;
 }
 
-.direct-playback-option--active {
-    background: #174b35;
-    border-color: #37b779;
-    color: #fff;
-}
-
-.direct-playback-empty {
-    pointer-events: auto;
-    color: #fff;
-}
-
-.direct-playback-empty p {
-    max-width: 460px;
-    line-height: 1.5;
-}
-
 .intro-editor {
     position: relative;
     width: min(460px, 100%);
@@ -4210,20 +4175,6 @@ button.vp-middle__play:active {
     flex-wrap: wrap;
 }
 
-.external-progress-notice {
-    position: absolute;
-    z-index: 12;
-    left: 12px;
-    bottom: 12px;
-    max-width: min(380px, calc(100% - 24px));
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.8);
-    color: #fff;
-    font-size: 12px;
-    pointer-events: none;
-}
-
 .source-dropdown__item:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -4233,18 +4184,6 @@ button.vp-middle__play:active {
     font-size: 11px;
     color: var(--text3);
     padding-left: 24px;
-}
-
-.external-player-exit {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 12;
-}
-
-.external-player-message {
-    pointer-events: auto;
-    color: #fff;
 }
 
 .watch-providers-overlay {
@@ -4898,101 +4837,6 @@ button.search-result {
     }
 }
 
-/* External player selection */
-.external-player-section {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    min-width: 0;
-    padding: 16px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-}
-.external-player-section h3 { font-size: 15px; font-weight: 600; }
-.external-player-section p, .external-player-section small {
-    color: var(--text2);
-    font-size: 13px;
-    line-height: 1.5;
-}
-.external-picker { position: relative; width: min(100%, 330px); }
-.external-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 11px 16px;
-    border: 1px solid #353535;
-    border-radius: 10px;
-    background: #1d1d1d;
-    color: #f5f5f5;
-    cursor: pointer;
-    font: inherit;
-}
-.external-list {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 10;
-    width: 100%;
-    max-height: min(65vh, 620px);
-    overflow-y: auto;
-    padding: 8px;
-    border: 1px solid #353535;
-    border-radius: 16px;
-    background: #1d1d1d;
-    box-shadow: 0 12px 28px #0006;
-}
-.external-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: #d1d1d1;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-.external-option:hover:not(:disabled), .external-option:focus-visible {
-    background: #303030;
-    color: #fff;
-}
-.external-option.is-selected, .external-option.is-selected:hover {
-    background: #3c2020;
-    color: #fff;
-}
-.external-option:disabled { color: #9b9b9b; cursor: not-allowed; }
-.external-option-name { display: inline-flex; align-items: center; gap: 9px; }
-.external-check { color: #ff2525; }
-.external-badge, .external-flag { font-size: 12px; color: #aaa; }
-.external-anime {
-    border: 1px solid #6347a5;
-    border-radius: 5px;
-    padding: 4px 8px;
-    color: #b69aff;
-    background: #302646;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-}
-.external-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.external-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #000;
-    border-radius: 10px;
-    overflow: hidden;
-}
-.external-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-
 /* Featured films and poster browsing */
 .hero--featured {
     height: clamp(420px, 52vh, 580px);
@@ -5113,14 +4957,6 @@ button.search-result {
     }
 }
 body.no-anim .hero-bg--featured { animation: none; }
-
-.external-player-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-}
 
 .download-list li {
   display: flex;
@@ -5418,11 +5254,6 @@ body.no-anim .hero-bg--featured { animation: none; }
 
 /* The smallest phones, and a phone on its side with the bar at the bottom */
 @media (max-width: 380px) {
-  .direct-playback-option__label {
-    max-width: 62px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .apikey-title {
     font-size: 38px;
   }

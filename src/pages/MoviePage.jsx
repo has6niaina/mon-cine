@@ -193,7 +193,7 @@ export default function MoviePage({
     [item.id, item.title, d.title, d.original_title, d.runtime, d.poster_path, year],
   );
   const { sources, checking } = useSources(media);
-  const playing = watching === "play";
+  const playing = watching === "play" && sources.length > 0;
   const [downloading, setDownloading] = useState(false);
   // Only the free films of Wikimedia Commons and the Internet Archive
   const downloads = useMemo(() => downloadTargets(sources), [sources]);

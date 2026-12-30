@@ -701,20 +701,6 @@
   },
   "watch": {
     "title": "Where to watch",
-    "direct": {
-      "title": "Ad-free",
-      "description": "Prefer direct playback of free or personal videos. A video may contain ads already included in the recording.",
-      "unavailable": "No suitable direct video is available for this title. Turn off Ad-free to try external players."
-    },
-    "progressSaved": "Progress saved. This player cannot seek from Mon Ciné, so automatic progress updates are paused until you reopen it.",
-    "manualPlayer": {
-      "title": "Configure {{name}}",
-      "description": "Paste the embed URL supplied by the provider for this title or episode. This setting is saved in this browser.",
-      "url": "Embed URL",
-      "invalid": "Enter a complete HTTPS embed URL without placeholders.",
-      "save": "Save and open",
-      "remove": "Remove link"
-    },
     "intro": {
       "title": "Set intro times",
       "description": "Enter the start and end of the opening in minutes and seconds, such as 0:15 and 1:30. The skip button appears during that interval.",
@@ -726,7 +712,7 @@
       "save": "Save times",
       "clear": "Remove custom times",
       "invalid": "Enter valid times with the end after the start.",
-      "support": "Skip controls appear when the built-in player or a supported external player reports playback time. Supported sources include Vidlove, VidSrc and Vidrift."
+      "support": "Skipping works in the Mon Ciné player."
     },
     "own": {
       "title": "Your video file",
@@ -755,20 +741,6 @@
     "included": "You can watch this title here, right now.",
     "here": {
       "title": "In {{app}}"
-    },
-    "external": {
-      "title": "External player",
-      "description": "Choose a third-party player for this title. It loads only when opened. Availability and languages depend on the provider.",
-      "choose": "Choose a player",
-      "configure": "Not configured",
-      "open": "Open player",
-      "close": "Close player",
-      "newTab": "Open in a new tab",
-      "loading": "Preparing player…",
-      "error": "No player could be prepared. Retry or choose a player from the list.",
-      "noTracking": "This player does not report playback progress to Mon Ciné.",
-      "next": "Try another player",
-      "retry": "Retry"
     }
   },
   "playable": {
