@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openVideo } from "../utils/localVideos";
+import { getSourceMenuPosition } from "../utils/playerMenu";
 import ArchivePlayer from "./ArchivePlayer";
 import VideoPlayer from "./VideoPlayer";
-import { ExternalLinkIcon, FolderIcon, SourceIcon } from "./Icons";
+import ExternalSourceOptions from "./ExternalSourceOptions";
+import { ExternalLinkIcon, SourceIcon } from "./Icons";
 
 const labelOf = (source, t) => (source.kind === "own" ? t("watch.own.title") : source.label);
 
@@ -15,16 +17,17 @@ const labelOf = (source, t) => (source.kind === "own" ? t("watch.own.title") : s
  */
 export default function SourcePlayer({
   sources,
+  initialSourceId,
+  media,
   onStart,
   onUnplayable, // nothing could be opened: (error code)
-  onChooseFile,
   onWhere, // "where to watch" for this title
-  onExternal, // open the external player selection
+  onSelectExternal,
   children,
   ...player
 }) {
   const { t } = useTranslation();
-  const [currentId, setCurrentId] = useState(sources[0]?.id);
+  const [currentId, setCurrentId] = useState(initialSourceId || sources[0]?.id);
   const [own, setOwn] = useState(null); // { src, subs } of the user's file
   const [menu, setMenu] = useState(null); // { top, left }
   const failed = useRef(new Set());
@@ -74,11 +77,19 @@ export default function SourcePlayer({
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
+    const key = (event) => {
+      if (event.key === "Escape") {
+        close();
+        buttonRef.current?.focus();
+      }
+    };
     window.addEventListener("click", close);
+    window.addEventListener("keydown", key);
     window.addEventListener("resize", close);
     document.querySelector(".main")?.addEventListener("scroll", close);
     return () => {
       window.removeEventListener("click", close);
+      window.removeEventListener("keydown", key);
       window.removeEventListener("resize", close);
       document.querySelector(".main")?.removeEventListener("scroll", close);
     };
@@ -95,14 +106,14 @@ export default function SourcePlayer({
     <div className="player-overlay-group">
       <button
         ref={buttonRef}
-        className="player-overlay-btn"
+        className="player-overlay-btn player-source-trigger"
         title={t("player.changeSource")}
         aria-haspopup="menu"
         aria-expanded={!!menu}
         onClick={(e) => {
           e.stopPropagation();
           const r = buttonRef.current.getBoundingClientRect();
-          setMenu((m) => (m ? null : { top: r.bottom + 6, left: r.left }));
+          setMenu((m) => (m ? null : getSourceMenuPosition(r, window.innerWidth, window.innerHeight)));
         }}
       >
         <SourceIcon />
@@ -128,17 +139,13 @@ export default function SourcePlayer({
               {s.note && <span className="source-dropdown__note">{s.note}</span>}
             </button>
           ))}
-          {(onChooseFile || onWhere || onExternal || source.page) && <div className="source-dropdown__sep" />}
-          {onChooseFile && (
-            <button className="source-dropdown__item" role="menuitem" onClick={onChooseFile}>
-              <FolderIcon /> {t("watch.own.choose")}
-            </button>
+          {media && onSelectExternal && (
+            <>
+              <div className="source-dropdown__sep" />
+              <ExternalSourceOptions media={media} onSelect={onSelectExternal} />
+            </>
           )}
-          {onExternal && (
-            <button className="source-dropdown__item" role="menuitem" onClick={onExternal}>
-              <SourceIcon /> {t("watch.external.title")}
-            </button>
-          )}
+          {(onWhere || source.page) && <div className="source-dropdown__sep" />}
           {onWhere && (
             <button className="source-dropdown__item" role="menuitem" onClick={onWhere}>
               <ExternalLinkIcon /> {t("watch.where.title")}

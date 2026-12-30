@@ -3693,6 +3693,60 @@ kbd {
 .source-dropdown--fixed {
     position: fixed;
     z-index: 9999;
+    max-height: min(65vh, 420px);
+    overflow-y: auto;
+}
+
+.player-source-trigger {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-size: 14px;
+    padding: 9px 12px;
+}
+
+.source-dropdown__item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.external-player-exit {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 12;
+}
+
+.external-player-message {
+    pointer-events: auto;
+    color: #fff;
+}
+
+.watch-providers-overlay {
+    align-items: center;
+    padding: min(10vh, 80px) 12px 12px;
+}
+
+.watch-providers-dialog {
+    position: relative;
+    width: min(460px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.watch-providers-dialog .watch-option {
+    padding: 20px;
+}
+
+.watch-providers-dialog h3 {
+    padding-right: 32px;
+}
+
+.watch-providers-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
 }
 
 .source-dropdown__item {

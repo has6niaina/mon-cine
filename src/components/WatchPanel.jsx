@@ -1,51 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchWatchProviders, fetchWatchRegions, imgUrl } from "../utils/api";
-import {
-  addFiles,
-  canRememberFiles,
-  linkVideo,
-  pickFiles,
-} from "../utils/localVideos";
 import { getWatchCountry, storage, STORAGE_KEYS } from "../utils/storage";
 import { licenceKey } from "../utils/freeFilms";
 import SourcePlayer from "./SourcePlayer";
 import ExternalPlayer from "./ExternalPlayer";
-import { CloseIcon, ExternalLinkIcon, FolderIcon, PlayIcon } from "./Icons";
+import { CloseIcon, ExternalLinkIcon } from "./Icons";
 
-/**
- * The player of a film or an episode, or, when nothing can play it here, the
- * ways to watch it: the user's own file and the legal services of their country.
- *
- * media: { type, id, titles, year, runtime?, poster_path, season?, episode? }
- */
+/** Plays a title immediately and keeps source selection over the player. */
 export default function WatchPanel({
-  media,
-  sources, // what can play here (utils/playable.js)
-  checking,
-  apiKey,
-  playerSettings,
-  progressKey,
-  saveProgress,
-  onMarkWatched,
-  onStart, // playback begins
-  onEnded,
-  onClose,
-  mode = "play", // "play": start at once when possible | "where": show the ways
-  onMode, // (mode) the user switched
-  restart = 0, // changes when the user asks to start over
-  skipTimings,
-  skipMode,
-  children,
+  media, sources, checking, apiKey, playerSettings, progressKey, saveProgress,
+  onMarkWatched, onStart, onEnded, onClose, mode = "play", onMode,
+  restart = 0, skipTimings, skipMode, children,
 }) {
   const { t } = useTranslation();
   const [error, setError] = useState(null);
-  const inputRef = useRef(null);
+  const [providersOpen, setProvidersOpen] = useState(false);
+  const [externalChoice, setExternalChoice] = useState(null);
+  const [localChoice, setLocalChoice] = useState(null);
   const wrapRef = useRef(null);
   const playing = mode === "play" && !error && sources.length > 0;
-  const external = mode === "external" || (mode === "play" && !playing && !checking);
+  const checkingSources = mode === "play" && !playing && !error && checking;
+  const own = sources.find((s) => s.kind === "own");
+  const free = sources.find((s) => s.kind === "url");
+  const selectedExternal = externalChoice?.key === progressKey ? externalChoice.id : null;
+  const selectedLocal = localChoice?.key === progressKey ? localChoice.id : null;
 
-  useEffect(() => setError(null), [progressKey, mode, restart]);
+  useEffect(() => {
+    setError(null);
+    setProvidersOpen(false);
+  }, [progressKey, mode, restart]);
 
   useEffect(() => {
     const id = requestAnimationFrame(() =>
@@ -54,57 +38,43 @@ export default function WatchPanel({
     return () => cancelAnimationFrame(id);
   }, [playing, progressKey]);
 
-  const link = {
-    type: media.type,
-    id: media.id,
-    title: media.titles[0],
-    poster_path: media.poster_path,
-    ...(media.type === "tv" && { season: media.season, episode: media.episode }),
+  useEffect(() => {
+    if (!providersOpen) return;
+    const close = (event) => {
+      if (event.key === "Escape") setProvidersOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [providersOpen]);
+
+  const selectExternal = (player) => {
+    storage.set(STORAGE_KEYS.EXTERNAL_PLAYER, player.id);
+    setExternalChoice({ key: progressKey, id: player.id });
+    setError(null);
+    onMode?.("external");
   };
-  const linkAndPlay = async (id) => {
-    await linkVideo(id, link);
+  const selectLocal = (id) => {
+    setLocalChoice({ key: progressKey, id });
     setError(null);
     onMode?.("play");
   };
-
-  const choose = async () => {
-    if (!canRememberFiles) return inputRef.current?.click();
-    try {
-      const picked = await pickFiles({ multiple: false });
-      if (picked?.ids?.[0]) await linkAndPlay(picked.ids[0]);
-    } catch {
-      setError("missing");
-    }
-  };
-  const onInput = async (e) => {
-    const files = [...e.target.files];
-    e.target.value = "";
-    const res = await addFiles(files);
-    if (res.ids[0]) await linkAndPlay(res.ids[0]);
-    else if (files.length) setError("notVideo");
-  };
-
-  const own = sources.find((s) => s.kind === "own");
-  const free = sources.find((s) => s.kind === "url");
-  const start = () => {
-    setError(null);
-    onMode?.("play");
-  };
+  const showProviders = () => setProvidersOpen(true);
 
   return (
     <div ref={wrapRef} className="player-stage">
       {playing && free && !own && (
         <p className="player-credit">
           <a href={free.page} target="_blank" rel="noreferrer">
-            {t(`classics.licence.${licenceKey(free.film)}`)} · {free.label}
+            {t("classics.licence." + licenceKey(free.film))} · {free.label}
           </a>
         </p>
       )}
       {playing ? (
         <SourcePlayer
-          // A file chosen while another copy plays takes over
-          key={`${progressKey}_${restart}_${own?.video.id || ""}`}
+          key={[progressKey, restart, selectedLocal || "", own?.video.id || ""].join("_")}
           sources={sources}
+          initialSourceId={selectedLocal}
+          media={media}
           progressKey={progressKey}
           playerSettings={playerSettings}
           saveProgress={saveProgress}
@@ -113,89 +83,42 @@ export default function WatchPanel({
           onEnded={onEnded}
           onExit={onClose}
           onUnplayable={setError}
-          onChooseFile={choose}
-          onWhere={onMode && (() => onMode("where"))}
-          onExternal={onMode && (() => onMode("external"))}
+          onSelectExternal={selectExternal}
+          onWhere={showProviders}
           skipTimings={skipTimings}
           skipMode={skipMode}
           fromStart={restart > 0}
         >
           {children}
         </SourcePlayer>
-      ) : external ? (
+      ) : checkingSources ? (
+        <div className="player-wrap" role="status"><div className="vp-center"><div className="spinner" /></div></div>
+      ) : (
         <ExternalPlayer
-          key={`${progressKey}_${restart}`}
+          key={[progressKey, restart, selectedExternal || ""].join("_")}
           media={media}
           apiKey={apiKey}
           progressKey={progressKey}
           saveProgress={saveProgress}
           onMarkWatched={onMarkWatched}
           onStart={onStart}
-          autoStart
+          initialPlayer={selectedExternal}
+          localSources={sources}
+          onSelectLocal={selectLocal}
+          onWhere={showProviders}
           onClose={onClose}
         />
-      ) : mode === "play" && checking ? (
-        <div className="player-wrap" role="status"><div className="vp-center"><div className="spinner" /></div></div>
-      ) : (
-        <div className="watch-panel">
-          <div className="watch-head">
-            <h2>{t("watch.title")}</h2>
-            <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={t("common.close")}>
+      )}
+      {providersOpen && (
+        <div className="modal-overlay watch-providers-overlay" onClick={() => setProvidersOpen(false)}>
+          <div className="watch-providers-dialog" role="dialog" aria-modal="true" aria-label={t("watch.where.title")} onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="btn btn-ghost btn-icon watch-providers-close" onClick={() => setProvidersOpen(false)} aria-label={t("common.close")} autoFocus>
               <CloseIcon />
             </button>
-          </div>
-          {!checking && (
-            <p className="watch-note">
-              {t(
-                sources.length
-                  ? "watch.included"
-                  : media.type === "tv"
-                    ? "watch.notIncludedEpisode"
-                    : "watch.notIncluded",
-              )}
-            </p>
-          )}
-          <div className="watch-options">
-            <ExternalPlayer
-              key={progressKey}
-              media={media}
-              apiKey={apiKey}
-              progressKey={progressKey}
-              saveProgress={saveProgress}
-              onMarkWatched={onMarkWatched}
-              onStart={onStart}
-              onClose={onClose}
-            />
-            {sources.length > 0 && (
-              <section className="watch-option">
-                <h3>{t("watch.here.title")}</h3>
-                <p className="watch-file">{own ? own.note : sources[0].label}</p>
-                <div className="watch-buttons">
-                  <button className="btn btn-primary" onClick={start}>
-                    <PlayIcon /> {t("watch.own.play")}
-                  </button>
-                </div>
-              </section>
-            )}
-            <section className="watch-option">
-              <h3>{t("watch.own.title")}</h3>
-              <p>{t("watch.own.text")}</p>
-              <div className="watch-buttons">
-                <button className={`btn ${sources.length ? "btn-secondary" : "btn-primary"}`} onClick={choose}>
-                  <FolderIcon /> {t(own ? "watch.own.other" : "watch.own.choose")}
-                </button>
-              </div>
-              {error && (
-                <p className="watch-error" role="alert">
-                  {t(`videos.errors.${error}`)}
-                </p>
-              )}
-            </section>
             <Providers type={media.type} id={media.id} apiKey={apiKey} />
           </div>
         </div>
       )}
-      <input ref={inputRef} type="file" accept="video/*,.mkv,.srt,.vtt" multiple hidden onChange={onInput} />
     </div>
   );
 }
