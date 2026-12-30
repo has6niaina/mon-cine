@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
+import DownloadDialog from "../components/DownloadDialog";
 import SourcePlayer from "../components/SourcePlayer";
-import { ExternalLinkIcon, PlayIcon, SearchIcon, WatchedIcon } from "../components/Icons";
+import { DownloadIcon, ExternalLinkIcon, PlayIcon, SearchIcon, WatchedIcon } from "../components/Icons";
 import { detailsUrl, GENRES, searchFilms, searchWords, thumbUrl } from "../utils/archive";
+import { downloadTargets } from "../utils/downloads";
+import { storage, STORAGE_KEYS } from "../utils/storage";
 import { filmKey, filmPage, filmSources, filmThumb, licenceKey, useFreeFilms } from "../utils/freeFilms";
 
 const keyOf = (film) => `archive_${film.id}`;
@@ -28,6 +31,7 @@ export default function ClassicsPage({
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [attempt, setAttempt] = useState(0);
   const [current, setCurrent] = useState(null); // { key, title, info, page, sources }
+  const [downloading, setDownloading] = useState(false);
   const playerRef = useRef(null);
 
   useEffect(() => {
@@ -86,6 +90,8 @@ export default function ClassicsPage({
             <SourcePlayer
               key={current.key}
               sources={current.sources}
+              title={current.title}
+              skipMode={storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual"}
               progressKey={current.key}
               playerSettings={playerSettings}
               saveProgress={saveProgress}
@@ -99,6 +105,9 @@ export default function ClassicsPage({
                   {current.info}
                 </span>
               </div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setDownloading(true)}>
+                <DownloadIcon /> {t("download.button")}
+              </button>
               <a
                 className="btn btn-ghost btn-sm"
                 href={current.page}
@@ -108,6 +117,13 @@ export default function ClassicsPage({
                 <ExternalLinkIcon /> {t("player.sourcePage")}
               </a>
             </div>
+            {downloading && (
+              <DownloadDialog
+                title={current.title}
+                targets={downloadTargets(current.sources)}
+                onClose={() => setDownloading(false)}
+              />
+            )}
           </div>
         )}
       </div>

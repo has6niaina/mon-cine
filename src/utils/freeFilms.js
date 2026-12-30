@@ -15,7 +15,7 @@ export const filmKey = (film) => `free_${film.file}`;
 export const filmPage = (film) =>
   `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(film.file)}`;
 export const filmThumb = (film) =>
-  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(film.file)}?width=330`;
+  `${COMMONS}/thumb/${film.dir}/${encodeURIComponent(film.file)}/330px--${encodeURIComponent(film.file)}.jpg`;
 
 /** The copies of a film, lightest first. */
 export function filmSources(film) {

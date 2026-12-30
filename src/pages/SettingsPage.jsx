@@ -601,6 +601,7 @@ function AboutSection() {
               bl: link("https://studio.blender.org/films/"),
               anilist: link("https://anilist.co"),
               aniskip: link("https://aniskip.com"),
+              introdb: link("https://theintrodb.org"),
             }}
           />
         </p>

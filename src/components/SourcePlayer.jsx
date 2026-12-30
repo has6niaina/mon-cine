@@ -2,10 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openVideo } from "../utils/localVideos";
 import { getSourceMenuPosition } from "../utils/playerMenu";
+import { downloadTargets } from "../utils/downloads";
+import { useSkipTimings } from "../utils/useSkipTimings";
 import ArchivePlayer from "./ArchivePlayer";
 import VideoPlayer from "./VideoPlayer";
+import DownloadDialog from "./DownloadDialog";
 import ExternalSourceOptions from "./ExternalSourceOptions";
-import { ExternalLinkIcon, SourceIcon } from "./Icons";
+import { DownloadIcon, ExternalLinkIcon, SourceIcon } from "./Icons";
 
 const labelOf = (source, t) => (source.kind === "own" ? t("watch.own.title") : source.label);
 
@@ -19,6 +22,10 @@ export default function SourcePlayer({
   sources,
   initialSourceId,
   media,
+  title, // name given to a downloaded film
+  malId, // MyAnimeList number of an anime
+  customIntro, // times typed in by the user
+  onTimings, // the times found for the credits
   onStart,
   onUnplayable, // nothing could be opened: (error code)
   onWhere, // "where to watch" for this title
@@ -31,15 +38,30 @@ export default function SourcePlayer({
 }) {
   const { t } = useTranslation();
   const [currentId, setCurrentId] = useState(initialSourceId || sources[0]?.id);
-  const [own, setOwn] = useState(null); // { src, subs } of the user's file
+  const [own, setOwn] = useState(null); // { src, subs, file } of the user's file
+  const [length, setLength] = useState(null); // { id, duration } of the video
+  const [downloading, setDownloading] = useState(false);
   const [menu, setMenu] = useState(null); // { top, left }
   const failed = useRef(new Set());
   const buttonRef = useRef(null);
   const cb = useRef({});
-  cb.current = { onStart, onUnplayable };
+  cb.current = { onStart, onUnplayable, onTimings };
 
   const source = sources.find((s) => s.id === currentId) || sources[0];
   const { id, kind, video } = source || {};
+
+  const skipMedia = media && malId ? { ...media, malId } : media;
+  const skipTimings = useSkipTimings({
+    off: !player.skipMode || player.skipMode === "off",
+    custom: customIntro,
+    media: skipMedia,
+    film: kind === "own" ? null : source?.film,
+    video,
+    file: kind === "own" ? own?.file : null,
+    duration: length?.id === id ? length.duration : null,
+  });
+  useEffect(() => cb.current.onTimings?.(skipTimings), [skipTimings]);
+  const onDuration = useCallback((duration) => setLength({ id, duration }), [id]);
 
   const next = useCallback(
     (code) => {
@@ -66,7 +88,7 @@ export default function SourcePlayer({
       .then(({ file, subs }) => {
         if (!mounted) return;
         url = URL.createObjectURL(file);
-        setOwn({ src: url, subs });
+        setOwn({ src: url, subs, file });
       })
       .catch((e) => mounted && nextRef.current(e.code));
     return () => {
@@ -100,6 +122,7 @@ export default function SourcePlayer({
 
   if (!source) return null;
 
+  const targets = downloadTargets([source, ...sources]);
   const pick = (s) => {
     failed.current.clear();
     setCurrentId(s.id);
@@ -123,6 +146,25 @@ export default function SourcePlayer({
         {labelOf(source, t)}
       </button>
       {preferenceControl}
+      {(kind === "url" || kind === "archive") && (
+        <button
+          type="button"
+          className="player-overlay-btn player-download-btn"
+          title={t("download.title")}
+          aria-haspopup="dialog"
+          onClick={() => setDownloading(true)}
+        >
+          <DownloadIcon />
+          <span>{t("download.button")}</span>
+        </button>
+      )}
+      {downloading && (
+        <DownloadDialog
+          title={title || media?.titles?.[0] || source.film?.title}
+          targets={targets}
+          onClose={() => setDownloading(false)}
+        />
+      )}
       {menu && (
         <div
           className="source-dropdown source-dropdown--fixed"
@@ -172,7 +214,7 @@ export default function SourcePlayer({
 
   if (kind === "archive")
     return (
-      <ArchivePlayer key={id} film={source.film} overlay={overlay} {...player}>
+      <ArchivePlayer key={id} film={source.film} overlay={overlay} {...player} skipTimings={skipTimings} onDuration={onDuration}>
         {children}
       </ArchivePlayer>
     );
@@ -195,6 +237,8 @@ export default function SourcePlayer({
       online={kind !== "own"}
       onError={() => next()}
       {...player}
+      skipTimings={skipTimings}
+      onDuration={onDuration}
     >
       {children}
     </VideoPlayer>

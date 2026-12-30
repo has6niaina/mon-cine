@@ -16,6 +16,7 @@ const folders = new Map(); // id → { id, name, handle }
 const listeners = new Set();
 let loaded = null;
 
+export const listVideos = () => videos;
 export const getVideo = (id) => videos.find((v) => v.id === id) || null;
 
 function publish(next) {
@@ -215,6 +216,19 @@ export async function openVideo(entry) {
   }
 }
 
+/** The file of a listed video when no question to the user is needed, else null. */
+export async function openVideoQuietly(entry) {
+  if (!sessionFiles.has(entry.id)) {
+    const handle = entry.folderId ? folders.get(entry.folderId)?.handle : entry.handle;
+    if (!handle) return null;
+    if (handle.queryPermission && (await handle.queryPermission({ mode: "read" })) !== "granted") return null;
+  }
+  return openVideo(entry).then(
+    ({ file }) => file,
+    () => null,
+  );
+}
+
 async function update(id, changes) {
   const next = videos.map((v) => (v.id === id ? { ...v, ...changes } : v));
   publish(next);
@@ -240,6 +254,7 @@ export async function removeVideo(id) {
   sessionFiles.delete(id);
   publish(videos.filter((v) => v.id !== id));
   try {
+    await idb.delete("misc", `frames_${id}`);
     await idb.delete("videos", id);
   } catch {}
 }

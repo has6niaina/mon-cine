@@ -260,6 +260,22 @@ export default function HomePage({
         </div>
       )}
 
+      {/* ── No TMDB token: nothing to list, so say what can be done ── */}
+      {!apiKey && !offline && (
+        <div className="home-empty">
+          <h2>{t("home.noToken.title")}</h2>
+          <p>{t("home.noToken.text")}</p>
+          <div className="home-empty__actions">
+            <button className="btn btn-primary" onClick={() => onNavigate("classics")}>
+              <PlayIcon /> {t("home.noToken.freeFilms")}
+            </button>
+            <button className="btn btn-secondary" onClick={() => onNavigate("settings")}>
+              {t("home.noToken.addToken")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ── Hero (always first) ── */}
       {!loading && hero && (
         <div className="hero hero--featured">

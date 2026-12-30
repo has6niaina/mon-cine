@@ -88,3 +88,37 @@ export async function fetchAniSkipTimings(malId, episodeNumber) {
     return null;
   }
 }
+
+/**
+ * Every timing AniSkip knows for an episode, with the length of the video each
+ * one was measured on. Same 7-day cache.
+ */
+export async function fetchAniSkipResults(malId, episodeNumber) {
+  if (!malId || !episodeNumber) return [];
+  const cacheKey = `all_${malId}_${episodeNumber}`;
+  const cache = getCache();
+  const hit = cache[cacheKey];
+  if (hit && Date.now() < hit.expiresAt) return hit.data;
+  const res = await fetch(
+    `${ANISKIP_API}/skip-times/${malId}/${episodeNumber}` +
+      `?types[]=op&types[]=ed&types[]=mixed-op&types[]=mixed-ed&episodeLength=0`,
+  );
+  if (!res.ok && res.status !== 404) return [];
+  const data = res.ok ? (await res.json()).results || [] : [];
+  cache[cacheKey] = { data, expiresAt: Date.now() + CACHE_TTL };
+  setCache(cache);
+  return data;
+}
+
+/** The timings measured on a video of this length (seconds), else null. */
+export function pickAniSkip(results, duration) {
+  const best = (types) => {
+    const [r] = (results || [])
+      .filter((x) => types.includes(x.skipType) && Math.abs(x.episodeLength - duration) <= 3)
+      .sort((a, b) => Math.abs(a.episodeLength - duration) - Math.abs(b.episodeLength - duration));
+    return r && { startTime: r.interval.startTime, endTime: r.interval.endTime };
+  };
+  const intro = best(["op", "mixed-op"]);
+  const outro = best(["ed", "mixed-ed"]);
+  return intro || outro ? { ...(intro && { intro }), ...(outro && { outro }) } : null;
+}

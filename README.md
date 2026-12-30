@@ -17,13 +17,32 @@ The setup screen includes a built-in guide to getting a TMDB read access token.
 - Browse films and series, search the catalog, and explore cast, collections, seasons, and episodes.
 - Save titles, review watch history, resume playback, and mark progress at 25%, 50%, 75%, or 100%.
 - Open a player from a title page and switch sources from the player menu. Availability and playback controls depend on the provider.
-- Rewind or advance 10 seconds from the player. Skip an intro manually or automatically when timings and player support are available.
+- Rewind or advance 10 seconds with the large buttons in the middle of the player.
+- Skip an intro manually or automatically, at times that belong to the video being played. See [Skipping the intro](#skipping-the-intro).
+- Download the free films, with a choice of quality and format. See [Downloading free films](#downloading-free-films).
 - Explore curated free films and see viewing availability from JustWatch through TMDB.
 - Play personal videos with subtitles. Selected files remain on your device.
 - Customize themes, language, home layout, age limits, and navigation preferences.
 - Export and restore a backup of your browser data.
 
 KinoHub and HiAnime can be configured with a provider-supplied HTTPS embed URL for each title or episode. These links are saved in the current browser. See the [player guide](docs/external-players.md) for details.
+
+### Skipping the intro
+
+In the app's own player (free films and personal videos), the times come from the first of these sources that knows the video:
+
+1. the times you typed in from the player menu;
+2. the times checked on the pictures of the built-in free films;
+3. the chapters written in your file ("Opening", "Intro", "Générique"...);
+4. AniSkip, for the first season of an anime;
+5. TheIntroDB, for films and series;
+6. the comparison with another episode of the same season among your videos, done in the browser.
+
+Times from AniSkip and TheIntroDB are used only when the length of the video matches. When no source knows the video, no button appears: use "Set times" in the player menu.
+
+### Downloading free films
+
+The **Download** button appears on films hosted by Wikimedia Commons and the Internet Archive. The list shows the files that exist on the site, with their quality, format and size. The Internet Archive is slow to send files to other sites, so each of its files also has a button that opens it in a tab, to be saved from the browser's File menu.
 
 ## Installation
 
@@ -92,6 +111,6 @@ Mon Ciné is distributed under the [GNU General Public License v3.0](LICENSE). S
 ### Data and media credits
 
 - Film and series data from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API and is not endorsed or certified by TMDB.
-- Viewing availability from [JustWatch](https://www.justwatch.com/). Anime data and timings from [AniList](https://anilist.co/) and [AniSkip](https://aniskip.com/).
+- Viewing availability from [JustWatch](https://www.justwatch.com/). Anime data and timings from [AniList](https://anilist.co/) and [AniSkip](https://aniskip.com/). Film and series intro timings from [TheIntroDB](https://theintrodb.org/).
 - Free films from [Wikimedia Commons](https://commons.wikimedia.org/), [Internet Archive](https://archive.org/), and [Blender Foundation](https://studio.blender.org/films/). Rights vary by title and location. Blender Foundation open movies use Creative Commons BY.
 - Bebas Neue and DM Sans fonts are distributed under the SIL Open Font License.

@@ -196,7 +196,7 @@
       "left": "Left Side",
       "right": "Right Side",
       "introTitle": "Skip intros and endings",
-      "introDesc": "Show a skip button or jump automatically when timings are available. Anime timings come from <hl>AniSkip</hl>. You can set custom intro times from the player menu.",
+      "introDesc": "Shows a button during the intro and the closing credits, or skips them by itself. The times come from the chapters of your file, from <hl>AniSkip</hl> for anime, from <hl>TheIntroDB</hl> for films and series (which receives the TMDB number and the length of the title), or from comparing two of your episodes. Without a reliable time no button appears: you can set yours in the player menu.",
       "introOff": "Off",
       "introOffDesc": "Intro skip is disabled.",
       "introAuto": "Auto Skip",
@@ -326,7 +326,9 @@
     "title": "SOMETHING WENT WRONG",
     "message": "An unexpected error occurred in this section. Your data is safe, you can try reloading the app.",
     "tryAgain": "Try Again",
-    "reload": "Reload App"
+    "reload": "Reload App",
+    "loadTitle": "THE PAGE DID NOT LOAD",
+    "loadMessage": "The site may have been updated while this tab was open, or the connection was lost. Your data is safe: reload the page to continue."
   },
   "setup": {
     "intro": "Enter your <strong>free</strong> TMDB <strong>Read Access Token</strong> to get started.<br/>Go to <settingsLink>themoviedb.org → Settings → API</settingsLink> and copy the <em>API Read Access Token</em> (the long JWT, not the shorter API Key below).",
@@ -427,6 +429,12 @@
       "title": "No internet connection",
       "text": "Trending and search require an internet connection. Your library and your own videos still work offline.",
       "retry": "Retry"
+    },
+    "noToken": {
+      "title": "Welcome",
+      "text": "Trending titles and search need a free TMDB token. Without it, you can already watch the free films and your own videos.",
+      "freeFilms": "See the free films",
+      "addToken": "Add my token"
     },
     "heroType": "Trending · Movie",
     "watchNow": "Watch Now",
@@ -565,7 +573,7 @@
   "about": {
     "licence": "Licensed under <gpl>GNU GPL v3</gpl>, without warranty.",
     "source": "<src>Source code of this version</src>",
-    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Free films: <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> and <bl>Blender Foundation</bl> (CC BY). Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>.",
+    "data": "Film and series data: <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: <jw>JustWatch</jw>. Free films: <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> and <bl>Blender Foundation</bl> (CC BY). Anime: <anilist>AniList</anilist> and <aniskip>AniSkip</aniskip>. Credits timings: <introdb>TheIntroDB</introdb>.",
     "intro": "The first {{app}} release brings together film and series discovery, a personal library, and playback preferences in one web app.",
     "contributions": "Mon Ciné contributions",
     "notices": "Third-party credits and data sources",
@@ -769,5 +777,29 @@
     "paste": "Paste the token into Mon Ciné and confirm. Use the long read access token, not the short API key.",
     "explore": "Explore Home, save titles to your library, and adjust your preferences in Settings.",
     "install": "Running Mon Ciné locally? See the <readme>installation guide</readme>."
+  },
+  "download": {
+    "button": "Download",
+    "title": "Download the film",
+    "original": "original file",
+    "oldFormat": "(old format, open it with VLC)",
+    "unknownQuality": "Unknown quality",
+    "unknownSize": "unknown size",
+    "none": "No file to download for this film.",
+    "error": "The list of files could not be loaded.",
+    "notice": "Only the free films of Wikimedia Commons and the Internet Archive can be downloaded here. Check the rules of your country before sharing or reusing a film.",
+    "started": {
+      "browser": "“{{name}}”: the download is in the list of your browser.",
+      "running": "“{{name}}” is downloading. Keep this tab open, the progress is shown at the bottom right.",
+      "open": "“{{name}}” is open in a new tab, because it is too heavy for this browser. To keep it, use “Save as” in that tab, or download it again with Chrome or Edge."
+    },
+    "tray": "Downloads",
+    "progress": "{{percent}}% · {{received}} of {{total}}",
+    "done": "Download finished",
+    "failed": "The download stopped.",
+    "openFile": "Open the file",
+    "cancel": "Cancel the download",
+    "direct": "Open the file in a tab",
+    "archiveHint": "The Internet Archive sends files slowly to other sites. For a large film, the button on the right opens the file in a tab, often much faster: then save it from your browser's File menu."
   }
 }

@@ -4,7 +4,6 @@ import {
   useCallback,
   useMemo,
   useRef,
-  lazy,
   Suspense,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,10 +27,12 @@ import { getSchedule, isBackupDue, runScheduledBackup } from "./utils/backup";
 import { tmdbFetch, setApiErrorHandlers } from "./utils/api";
 import { loadFreeFilms } from "./utils/freeFilms";
 import { fromHash, toHash } from "./utils/route";
+import { lazyPage } from "./utils/lazyPage";
 
 import Sidebar from "./components/Sidebar";
 import SearchModal from "./components/SearchModal";
 import SetupScreen from "./components/SetupScreen";
+import DownloadTray from "./components/DownloadTray";
 import { useGamepadNav } from "./utils/useGamepadNav";
 
 // Lazy-loaded pages: the first screen does not wait for the others
@@ -44,13 +45,13 @@ const PAGES = {
   videos: () => import("./pages/VideosPage"),
   classics: () => import("./pages/ClassicsPage"),
 };
-const HomePage = lazy(PAGES.home);
-const MoviePage = lazy(PAGES.movie);
-const TVPage = lazy(PAGES.tv);
-const LibraryPage = lazy(PAGES.library);
-const SettingsPage = lazy(PAGES.settings);
-const VideosPage = lazy(PAGES.videos);
-const ClassicsPage = lazy(PAGES.classics);
+const HomePage = lazyPage(PAGES.home);
+const MoviePage = lazyPage(PAGES.movie);
+const TVPage = lazyPage(PAGES.tv);
+const LibraryPage = lazyPage(PAGES.library);
+const SettingsPage = lazyPage(PAGES.settings);
+const VideosPage = lazyPage(PAGES.videos);
+const ClassicsPage = lazyPage(PAGES.classics);
 
 const ZOOM = { sm: 0.85, normal: 1, lg: 1.15 };
 
@@ -990,6 +991,7 @@ export default function App() {
           </div>
         )}
         {toast && <div className="toast">{toast}</div>}
+        <DownloadTray />
 
         {/* ── Episode check status pill / result card ── */}
         {episodeCheckStatus && (

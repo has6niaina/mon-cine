@@ -350,6 +350,32 @@ export const SkipForwardIcon = () => (
     <path d="M19.4 10A8.5 8.5 0 1 0 20.5 14" />
   </Skip10>
 );
+// Large ±10 s buttons in the middle of the app's own player
+const Round10 = ({ children }) => (
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g className="vp-seek10__arrow">{children}</g>
+    <text x="24" y="31.5" fontSize="14.5" fontWeight="700" textAnchor="middle" fill="currentColor" stroke="none">
+      10
+    </text>
+  </svg>
+);
+export const Rewind10Icon = () => (
+  <Round10>
+    <path d="M24 9.5A17 17 0 1 1 9.3 18" />
+    <path d="M29.5 3.5 23 9.5l6.5 6" />
+  </Round10>
+);
+export const Forward10Icon = () => (
+  <Round10>
+    <path d="M24 9.5A17 17 0 1 0 38.7 18" />
+    <path d="m18.5 3.5 6.5 6-6.5 6" />
+  </Round10>
+);
+export const DownloadIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14" />
+  </svg>
+);
 export const VolumeIcon = ({ off }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />

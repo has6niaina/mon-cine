@@ -1,5 +1,6 @@
 import { Component } from "react";
 import i18n from "../i18n";
+import { isLoadError, reloadApp } from "../utils/lazyPage";
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -20,6 +21,8 @@ export default class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
 
     const { error } = this.state;
+    // A file of the app is missing: only a reload can help, not another try
+    const outdated = isLoadError(error);
 
     return (
       <div
@@ -61,7 +64,7 @@ export default class ErrorBoundary extends Component {
             color: "#fff",
           }}
         >
-          {i18n.t("errorBoundary.title")}
+          {i18n.t(outdated ? "errorBoundary.loadTitle" : "errorBoundary.title")}
         </div>
 
         <div
@@ -72,10 +75,10 @@ export default class ErrorBoundary extends Component {
             maxWidth: 500,
           }}
         >
-          {i18n.t("errorBoundary.message")}
+          {i18n.t(outdated ? "errorBoundary.loadMessage" : "errorBoundary.message")}
         </div>
 
-        {error && (
+        {error && !outdated && (
           <pre
             style={{
               fontSize: 12,
@@ -95,23 +98,25 @@ export default class ErrorBoundary extends Component {
         )}
 
         <div style={{ display: "flex", gap: 12 }}>
+          {!outdated && (
+            <button
+              onClick={() => this.setState({ hasError: false, error: null })}
+              style={{
+                background: "var(--surface, #1a1a1a)",
+                border: "1px solid var(--border, rgba(255,255,255,0.1))",
+                borderRadius: 8,
+                color: "#fff",
+                cursor: "pointer",
+                fontSize: 14,
+                fontWeight: 600,
+                padding: "10px 22px",
+              }}
+            >
+              {i18n.t("errorBoundary.tryAgain")}
+            </button>
+          )}
           <button
-            onClick={() => this.setState({ hasError: false, error: null })}
-            style={{
-              background: "var(--surface, #1a1a1a)",
-              border: "1px solid var(--border, rgba(255,255,255,0.1))",
-              borderRadius: 8,
-              color: "#fff",
-              cursor: "pointer",
-              fontSize: 14,
-              fontWeight: 600,
-              padding: "10px 22px",
-            }}
-          >
-            {i18n.t("errorBoundary.tryAgain")}
-          </button>
-          <button
-            onClick={() => window.location.reload()}
+            onClick={() => (outdated ? reloadApp() : window.location.reload())}
             style={{
               background: "rgba(229,9,20,0.85)",
               border: "none",

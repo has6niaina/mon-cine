@@ -196,7 +196,7 @@
       "left": "À gauche",
       "right": "À droite",
       "introTitle": "Passer les génériques",
-      "introDesc": "Affiche un bouton ou passe automatiquement les génériques lorsque leurs horaires sont disponibles. Les horaires des animés proviennent d’<hl>AniSkip</hl>. Les horaires personnalisés se règlent dans le menu du lecteur.",
+      "introDesc": "Affiche un bouton pendant l'intro et le générique de fin, ou les passe tout seul. Les horaires viennent des chapitres de ton fichier, d'<hl>AniSkip</hl> pour les animés, de <hl>TheIntroDB</hl> pour les films et séries (qui reçoit le numéro TMDB et la durée du titre), ou de la comparaison de deux de tes épisodes. Sans horaire sûr, aucun bouton n'apparaît : tu peux régler le tien dans le menu du lecteur.",
       "introOff": "Désactivé",
       "introOffDesc": "Les génériques ne sont pas passés.",
       "introAuto": "Automatique",
@@ -326,7 +326,9 @@
     "title": "UN PROBLÈME EST SURVENU",
     "message": "Une erreur inattendue s'est produite. Tes données sont intactes, tu peux recharger l'application.",
     "tryAgain": "Réessayer",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "loadTitle": "LA PAGE NE S'EST PAS CHARGÉE",
+    "loadMessage": "Le site a peut-être été mis à jour pendant que cet onglet était ouvert, ou la connexion s'est coupée. Tes données sont intactes : recharge la page pour continuer."
   },
   "setup": {
     "intro": "Pour commencer, entre ton <strong>jeton d'accès en lecture</strong> TMDB. Il est <strong>gratuit</strong>.<br/>Va sur <settingsLink>themoviedb.org → Paramètres → API</settingsLink> et copie le <em>jeton d'accès en lecture à l'API</em> (le long texte, pas la clé courte).",
@@ -427,6 +429,12 @@
       "title": "Pas de connexion internet",
       "text": "Les tendances et la recherche ont besoin d'internet. Ta bibliothèque et tes vidéos restent accessibles.",
       "retry": "Réessayer"
+    },
+    "noToken": {
+      "title": "Bienvenue",
+      "text": "Les tendances et la recherche ont besoin d'un jeton TMDB gratuit. Sans lui, tu peux déjà regarder les films gratuits et tes propres vidéos.",
+      "freeFilms": "Voir les films gratuits",
+      "addToken": "Ajouter mon jeton"
     },
     "heroType": "Tendance · Film",
     "watchNow": "Regarder",
@@ -565,7 +573,7 @@
   "about": {
     "licence": "Distribué sous <gpl>GNU GPL v3</gpl>, sans garantie.",
     "source": "<src>Code source de cette version</src>",
-    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films gratuits : <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> et <bl>Blender Foundation</bl> (CC BY). Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>.",
+    "data": "Fiches des films et séries : <tmdb>TMDB</tmdb>. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Où regarder : <jw>JustWatch</jw>. Films gratuits : <wc>Wikimedia Commons</wc>, <ia>Internet Archive</ia> et <bl>Blender Foundation</bl> (CC BY). Anime : <anilist>AniList</anilist> et <aniskip>AniSkip</aniskip>. Horaires des génériques : <introdb>TheIntroDB</introdb>.",
     "intro": "La première version de {{app}} réunit la découverte de films et de séries, une bibliothèque personnelle et les préférences de lecture dans une application web.",
     "contributions": "contributions à Mon Ciné",
     "notices": "Crédits et sources de données",
@@ -769,5 +777,29 @@
     "paste": "Collez le jeton dans Mon Ciné et validez. Utilisez le long jeton de lecture, distinct de la clé API courte.",
     "explore": "Explorez l’accueil, ajoutez des titres à votre bibliothèque et personnalisez vos préférences dans les réglages.",
     "install": "Pour lancer Mon Ciné sur votre ordinateur, consultez le <readme>guide d’installation</readme>."
+  },
+  "download": {
+    "button": "Télécharger",
+    "title": "Télécharger le film",
+    "original": "fichier d'origine",
+    "oldFormat": "(ancien format, à ouvrir avec VLC)",
+    "unknownQuality": "Qualité inconnue",
+    "unknownSize": "taille inconnue",
+    "none": "Aucun fichier à télécharger pour ce film.",
+    "error": "La liste des fichiers n'a pas pu être chargée.",
+    "notice": "Seuls les films gratuits de Wikimedia Commons et d'Internet Archive se téléchargent ici. Vérifie les règles de ton pays avant de partager ou de réutiliser un film.",
+    "started": {
+      "browser": "« {{name}} » : le téléchargement est dans la liste de ton navigateur.",
+      "running": "« {{name}} » se télécharge. Garde cet onglet ouvert, la progression est affichée en bas à droite.",
+      "open": "« {{name}} » est ouvert dans un nouvel onglet, car il est trop lourd pour ce navigateur. Pour le garder, utilise « Enregistrer sous » dans cet onglet, ou refais le téléchargement avec Chrome ou Edge."
+    },
+    "tray": "Téléchargements",
+    "progress": "{{percent}} % · {{received}} sur {{total}}",
+    "done": "Téléchargement terminé",
+    "failed": "Le téléchargement s'est arrêté.",
+    "openFile": "Ouvrir le fichier",
+    "cancel": "Annuler le téléchargement",
+    "direct": "Ouvrir le fichier dans un onglet",
+    "archiveHint": "Internet Archive envoie lentement les fichiers aux autres sites. Pour un gros film, le bouton à droite ouvre le fichier dans un onglet, souvent bien plus vite : il reste à l'enregistrer avec le menu Fichier du navigateur."
   }
 }

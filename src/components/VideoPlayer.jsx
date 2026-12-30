@@ -11,8 +11,8 @@ import {
   PauseIcon,
   PlayIcon,
   PopOutIcon,
-  SkipBackIcon,
-  SkipForwardIcon,
+  Rewind10Icon,
+  Forward10Icon,
   SubtitlesIcon,
   VolumeIcon,
 } from "./Icons";
@@ -35,7 +35,8 @@ export default function VideoPlayer({
   onEnded,
   onExit,
   onError,
-  skipTimings, // { intro?, outro? } from AniSkip
+  onDuration, // the length of the video, once known
+  skipTimings, // { intro?, outro? }
   skipMode = "off",
   seekRequest,
   onSeekHandled,
@@ -62,6 +63,7 @@ export default function VideoPlayer({
   const [waiting, setWaiting] = useState(true);
   const [failed, setFailed] = useState(false);
   const [flash, setFlash] = useState(null); // short message after a key press
+  const [turn, setTurn] = useState(null); // last ±10 s, to animate its button
   const [tracks, setTracks] = useState([]); // [{ url, label, lang }]
   const [activeTrack, setActiveTrack] = useState(-1);
   const [subMenu, setSubMenu] = useState(false);
@@ -72,7 +74,7 @@ export default function VideoPlayer({
 
   // Latest callbacks, so that timers and listeners never go stale
   const cb = useRef({});
-  cb.current = { saveProgress, onMarkWatched, onEnded, onExit, onError };
+  cb.current = { saveProgress, onMarkWatched, onEnded, onExit, onError, onDuration };
 
   // ── Position ───────────────────────────────────────────────────────────────
   const save = useCallback(() => {
@@ -112,6 +114,7 @@ export default function VideoPlayer({
   const handleLoaded = () => {
     const v = videoRef.current;
     setDuration(v.duration);
+    cb.current.onDuration?.(v.duration);
     if (Number.isFinite(v.duration)) storage.set("duration_" + progressKey, Math.floor(v.duration));
     v.playbackRate = speed;
     const start = fromStart ? 0 : storage.get("dlTime_" + progressKey) || 0;
@@ -179,6 +182,7 @@ export default function VideoPlayer({
       const v = videoRef.current;
       if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
       v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + delta));
+      if (Math.abs(delta) === 10) setTurn({ back: delta < 0, id: Date.now() });
       say(`${delta > 0 ? "+" : "−"}${Math.abs(delta)} s`);
     },
     [say],
@@ -352,6 +356,7 @@ export default function VideoPlayer({
   };
 
   const pct = duration ? (time / duration) * 100 : 0;
+  const canSeek = Number.isFinite(duration) && duration > 0;
 
   return (
     <div
@@ -400,9 +405,47 @@ export default function VideoPlayer({
         ))}
       </video>
 
-      {waiting && !failed && (
-        <div className="vp-center">
-          <div className="spinner" />
+      {!failed && (
+        <div className="vp-middle">
+          <button
+            type="button"
+            className="vp-seek10"
+            onClick={() => seekBy(-10)}
+            disabled={!canSeek}
+            title={t("player.back10")}
+            aria-label={t("player.back10")}
+          >
+            <span key={turn?.back ? turn.id : 0} className={turn?.back ? "vp-seek10__turn vp-seek10__turn--back" : "vp-seek10__turn"}>
+              <Rewind10Icon />
+            </span>
+          </button>
+          {waiting ? (
+            <div className="vp-middle__play">
+              <div className="spinner" />
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="vp-middle__play"
+              onClick={togglePlay}
+              title={t(paused ? "player.play" : "player.pause")}
+              aria-label={t(paused ? "player.play" : "player.pause")}
+            >
+              {paused ? <PlayIcon /> : <PauseIcon />}
+            </button>
+          )}
+          <button
+            type="button"
+            className="vp-seek10"
+            onClick={() => seekBy(10)}
+            disabled={!canSeek}
+            title={t("player.forward10")}
+            aria-label={t("player.forward10")}
+          >
+            <span key={turn && !turn.back ? turn.id : 0} className={turn && !turn.back ? "vp-seek10__turn vp-seek10__turn--forward" : "vp-seek10__turn"}>
+              <Forward10Icon />
+            </span>
+          </button>
         </div>
       )}
       {failed && (
@@ -431,7 +474,7 @@ export default function VideoPlayer({
       </button>
 
       {skipPrompt && (
-        <button className="vp-skip" onClick={doSkip}>
+        <button type="button" className="vp-skip-part" onClick={doSkip}>
           {t(skipPrompt === "intro" ? "player.skipIntro" : "player.skipOutro")}
         </button>
       )}
@@ -473,12 +516,6 @@ export default function VideoPlayer({
           <div className="vp-row">
             <Btn onClick={togglePlay} label={t(paused ? "player.play" : "player.pause")}>
               {paused ? <PlayIcon /> : <PauseIcon />}
-            </Btn>
-            <Btn onClick={() => seekBy(-10)} label={t("player.back10")} disabled={!Number.isFinite(duration) || duration <= 0}>
-              <SkipBackIcon />
-            </Btn>
-            <Btn onClick={() => seekBy(10)} label={t("player.forward10")} disabled={!Number.isFinite(duration) || duration <= 0}>
-              <SkipForwardIcon />
             </Btn>
             <Btn
               onClick={() => changeVolume(volume === 0 ? 1 : 0)}
@@ -572,12 +609,11 @@ export default function VideoPlayer({
   );
 }
 
-function Btn({ onClick, label, active, disabled, name = "", children }) {
+function Btn({ onClick, label, active, name = "", children }) {
   return (
     <button
       className={`vp-btn${name}${active ? " vp-btn--active" : ""}`}
       onClick={onClick}
-      disabled={disabled}
       title={label}
       aria-label={label}
     >

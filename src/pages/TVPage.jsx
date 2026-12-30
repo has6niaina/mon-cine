@@ -972,6 +972,7 @@ export default function TVPage({
                 mode={watchMode}
                 onMode={setWatchMode}
                 skipTimings={skipTimings}
+                malId={isAnime ? anilistData?.idMal : undefined}
                 skipMode={introSkipMode}
               >
                 {autoplayCountdown !== null && (

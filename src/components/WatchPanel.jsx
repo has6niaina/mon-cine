@@ -18,7 +18,7 @@ import { CloseIcon, ExternalLinkIcon } from "./Icons";
 export default function WatchPanel({
   media, sources, checking, apiKey, playerSettings, progressKey, saveProgress,
   onMarkWatched, onStart, onEnded, onClose, mode = "play", onMode,
-  restart = 0, skipTimings, skipMode, seekRequest, onSeekHandled, children,
+  restart = 0, skipTimings, malId, skipMode, seekRequest, onSeekHandled, children,
 }) {
   const { t } = useTranslation();
   const [error, setError] = useState(null);
@@ -31,6 +31,7 @@ export default function WatchPanel({
   const [manualVersion, setManualVersion] = useState(0);
   const [segments, setSegments] = useState(() => storage.get(STORAGE_KEYS.INTRO_SEGMENTS) || {});
   const [skipOverride, setSkipOverride] = useState(null);
+  const [foundTimings, setFoundTimings] = useState(null);
   const effectiveSkipMode = skipOverride || skipMode || storage.get(STORAGE_KEYS.INTRO_SKIP_MODE) || "manual";
   const customIntro = segments[progressKey] || segments[seasonIntroKey(media)];
   const timings = customIntro ? { ...skipTimings, intro: customIntro } : skipTimings;
@@ -144,7 +145,9 @@ export default function WatchPanel({
           onWhere={showProviders}
           onConfigureIntro={showIntroEditor}
           onConfigurePlayer={setEditingPlayer}
-          skipTimings={timings}
+          malId={malId}
+          customIntro={customIntro}
+          onTimings={setFoundTimings}
           skipMode={effectiveSkipMode}
           seekRequest={seekRequest}
           onSeekHandled={onSeekHandled}
@@ -202,7 +205,7 @@ export default function WatchPanel({
         </div>
       )}
       {introEditorOpen && (
-        <IntroEditor media={media} progressKey={progressKey} segments={segments} automatic={skipTimings}
+        <IntroEditor media={media} progressKey={progressKey} segments={segments} automatic={foundTimings || skipTimings}
           onSave={saveIntro} onClose={() => setIntroEditorOpen(false)} />
       )}
       {editingPlayer && (

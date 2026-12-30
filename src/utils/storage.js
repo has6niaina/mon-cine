@@ -136,6 +136,7 @@ const CACHE_KEYS = [
   "anilistCache",
   "episodeGroupCache",
   "aniskipCache",
+  "introDbCache",
   "ratingsCache",
   "trendingCache",
   "watchRegions",

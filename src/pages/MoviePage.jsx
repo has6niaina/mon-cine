@@ -19,6 +19,7 @@ import {
   RatingShieldIcon,
   RatingLockIcon,
   CastIcon,
+  DownloadIcon,
 } from "../components/Icons";
 import TrailerModal from "../components/TrailerModal";
 import WatchPanel from "../components/WatchPanel";
@@ -34,6 +35,8 @@ import CastModal from "../components/CastModal";
 import DetailBackdrop from "../components/DetailBackdrop";
 import { useCredits } from "../utils/useCredits";
 import { useSources } from "../utils/playable";
+import { downloadTargets } from "../utils/downloads";
+import DownloadDialog from "../components/DownloadDialog";
 import { recordManualProgress } from "../utils/manualProgress";
 
 export default function MoviePage({
@@ -197,6 +200,9 @@ export default function MoviePage({
   );
   const { sources, checking } = useSources(media);
   const playing = watching === "play";
+  const [downloading, setDownloading] = useState(false);
+  // Only the free films of Wikimedia Commons and the Internet Archive
+  const downloads = useMemo(() => downloadTargets(sources), [sources]);
 
   // Same as the original: a second press starts the film over
   const watch = () => {
@@ -346,6 +352,11 @@ export default function MoviePage({
                   {t(playing ? "movie.restart" : "movie.play")}
                 </button>
               )}
+              {!restricted && downloads.length > 0 && (
+                <button className="btn btn-secondary" onClick={() => setDownloading(true)}>
+                  <DownloadIcon /> {t("download.button")}
+                </button>
+              )}
               {trailerKey &&
                 (restricted ? (
                   <button
@@ -411,6 +422,9 @@ export default function MoviePage({
         </div>
       </div>
 
+      {downloading && (
+        <DownloadDialog title={d.title || item.title} targets={downloads} onClose={() => setDownloading(false)} />
+      )}
       {watching && !restricted && !isUnreleased && (
         <div className="section">
           <WatchPanel

@@ -7,7 +7,7 @@
 // The licence is declared by whoever uploaded the item, and public domain in
 // the United States is not always public domain elsewhere.
 
-const BASE = "https://archive.org";
+export const BASE = "https://archive.org";
 export const MAX_YEAR = 1963;
 export const PAGE_SIZE = 30;
 
@@ -125,6 +125,11 @@ export async function findFilm({ titles, year, signal }) {
 }
 
 const encodePath = (name) => name.split("/").map(encodeURIComponent).join("/");
+export const archiveFileUrl = (id, name) =>
+  `${BASE}/download/${encodeURIComponent(id)}/${encodePath(name)}`;
+// Same file, on the address that lets the page itself read it
+export const archiveCorsUrl = (id, name) =>
+  `${BASE}/cors/${encodeURIComponent(id)}/${encodePath(name)}`;
 export const thumbUrl = (id) => `${BASE}/services/img/${encodeURIComponent(id)}`;
 export const detailsUrl = (id) => `${BASE}/details/${encodeURIComponent(id)}`;
 export const embedUrl = (id) => `${BASE}/embed/${encodeURIComponent(id)}?autoplay=1`;
@@ -151,5 +156,5 @@ export async function getFilmVideo(id, signal) {
   if (!res.ok) throw new Error(`Internet Archive ${res.status}`);
   const file = pickVideoFile((await res.json())?.result);
   if (!file) return null;
-  return `${BASE}/download/${encodeURIComponent(id)}/${encodePath(file.name)}`;
+  return archiveFileUrl(id, file.name);
 }
